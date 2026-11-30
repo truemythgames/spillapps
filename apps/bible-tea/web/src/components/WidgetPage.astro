@@ -13,8 +13,10 @@ const homeUrl = locale === "es" ? "https://bibletea.app/es/" : "https://bibletea
 
 const faqs = [
   { q: t(locale, "widget.faqQ1"), a: t(locale, "widget.faqA1") },
-  { q: t(locale, "widget.faqQ2"), a: t(locale, "widget.faqA2") },
+  { q: t(locale, "widget.faqQ8"), a: t(locale, "widget.faqA8") },
+  { q: t(locale, "widget.faqQ7"), a: t(locale, "widget.faqA7") },
   { q: t(locale, "widget.faqQ3"), a: t(locale, "widget.faqA3") },
+  { q: t(locale, "widget.faqQ2"), a: t(locale, "widget.faqA2") },
   { q: t(locale, "widget.faqQ4"), a: t(locale, "widget.faqA4") },
   { q: t(locale, "widget.faqQ5"), a: t(locale, "widget.faqA5") },
   { q: t(locale, "widget.faqQ6"), a: t(locale, "widget.faqA6") },
@@ -39,7 +41,8 @@ const appLd = {
   image: "https://bibletea.app/icon.png",
   description,
   aggregateRating: { "@type": "AggregateRating", ratingValue: "5", ratingCount: "50", bestRating: "5" },
-  featureList: "Bible Verse Widget, Daily Bible Verse, Lock Screen Widget, Home Screen Widget, Bible Stories Audio",
+  featureList: "Free Bible Verse Widget, Lock Screen Bible Widget, Home Screen Widget, Daily Bible Verse, Bible Stories Audio",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
 const howToLd = {
@@ -173,6 +176,7 @@ const webPageLd = {
       <a href={localePath("/stories", locale)}>{t(locale, "widget.linkStories")}</a>
       <a href={localePath("/prayers", locale)}>{t(locale, "widget.linkPrayers")}</a>
       <a href={localePath("/bible-app", locale)}>{t(locale, "widget.linkApp")}</a>
+      <a href={localePath("/bible-widgets-alternative", locale)}>{t(locale, "widget.linkAlternative")}</a>
     </div>
 
     <div class="widget-content">

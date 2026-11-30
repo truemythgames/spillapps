@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 
-export type LandingId = "bff" | "adults" | "beginners" | "haven" | "scroll";
+export type LandingId = "bff" | "adults" | "beginners" | "haven" | "scroll" | "widgets";
 
 export interface LandingCopy {
   canonicalPath: string;
@@ -78,6 +78,16 @@ const FEATURED = {
     "jesus-stops-a-storm",
     "the-woman-at-the-well",
     "creation",
+    "the-resurrection",
+  ],
+  widgets: [
+    "david-and-goliath",
+    "walking-on-water",
+    "jesus-stops-a-storm",
+    "the-good-samaritan",
+    "jonah-and-the-whale",
+    "the-woman-at-the-well",
+    "hosea-and-gomer",
     "the-resurrection",
   ],
 } as const;
@@ -329,6 +339,61 @@ const EN: Record<LandingId, Omit<LandingCopy, "canonicalPath" | "esPath" | "camp
     ],
     finalTitle: "Start scrolling",
     finalDesc: "Download Bible Tea. Play a story. Keep going.",
+    linkApp: "Get the Bible app",
+    linkStories: "All stories",
+    linkSleep: "Stories for sleep",
+  },
+  widgets: {
+    title: "Bible Widgets Alternative — Free Verse Widget | Bible Tea",
+    description:
+      "Looking for a Bible Widgets alternative? Bible Tea has a free Bible verse widget for your lock screen and home screen — plus audio Bible stories.",
+    breadcrumb: "Bible Widgets alternative",
+    h1: "Bible Widgets alternative",
+    subtitle:
+      "Bible Widgets is a different app. If you want a free Bible verse widget on your lock screen and home screen — with no subscription for the widget — that’s Bible Tea.",
+    storiesTitle: "When one verse isn’t enough",
+    storiesSub: "Tap the widget and the stories are there. About five minutes each.",
+    midTitle: "Get the free widget",
+    midDesc: "Download Bible Tea. Long-press your lock screen or home screen. Add the Bible Tea widget. A new verse every morning.",
+    aboutTitle: "Bible Tea vs Bible Widgets",
+    about: [
+      "Bible Widgets is a different app. Bible Tea is a free Bible widget app: a new verse every morning on your lock screen and home screen, on iPhone and Android.",
+      "The widget is free. Behind it is the rest of Bible Tea — 300+ Bible stories as short audio, guided prayers, and a verse of the day — when you want more than one line.",
+    ],
+    compare: {
+      title: "Side by side",
+      them: "Bible Widgets",
+      rows: [
+        { label: "Verse widget", tea: "Free — no subscription needed", them: "Check their store listing" },
+        { label: "Lock screen", tea: "Yes", them: "Check their store listing" },
+        { label: "Home screen", tea: "Small, medium, and large", them: "Check their store listing" },
+        { label: "New verse", tea: "Every morning", them: "Check their store listing" },
+        { label: "Beyond the widget", tea: "300+ audio Bible stories, prayers", them: "Check their store listing" },
+        { label: "Platforms", tea: "iPhone and Android", them: "Check their store listing" },
+      ],
+    },
+    disclaimer: "Bible Widgets is a trademark of its owners. This page is about Bible Tea. We do not run, rank, or speak for their app — check their store listing for their pricing.",
+    faqTitle: "Free Bible widget questions",
+    faqs: [
+      {
+        q: "Is this the Bible Widgets app?",
+        a: "No. This is Bible Tea — a different app with a free Bible verse widget for your lock screen and home screen.",
+      },
+      {
+        q: "Is the Bible Tea widget free?",
+        a: "Yes. Download Bible Tea and add the widget. No subscription needed for it. A new verse shows up every morning.",
+      },
+      {
+        q: "Does it work on the lock screen?",
+        a: "Yes. On iPhone, long-press the lock screen, tap Customize, tap the widget area, and pick Bible Tea.",
+      },
+      {
+        q: "Does it work on Android?",
+        a: "Yes. Bible Tea is on iPhone and Android. Download it from the buttons on this page.",
+      },
+    ],
+    finalTitle: "A free verse on your lock screen",
+    finalDesc: "Download Bible Tea. Add the widget. Ten seconds.",
     linkApp: "Get the Bible app",
     linkStories: "All stories",
     linkSleep: "Stories for sleep",
@@ -586,6 +651,61 @@ const ES: Record<LandingId, Omit<LandingCopy, "canonicalPath" | "esPath" | "camp
     linkStories: "Todas las historias",
     linkSleep: "Historias para dormir",
   },
+  widgets: {
+    title: "Alternativa a Bible Widgets — Widget gratis | Bible Tea",
+    description:
+      "¿Buscas una alternativa a Bible Widgets? Bible Tea tiene un widget de versículo bíblico gratis para tu pantalla de bloqueo y de inicio.",
+    breadcrumb: "Alternativa a Bible Widgets",
+    h1: "Alternativa a Bible Widgets",
+    subtitle:
+      "Bible Widgets es otra app. Si quieres un widget de versículo bíblico gratis en tu pantalla de bloqueo y de inicio — sin suscripción para el widget — eso es Bible Tea.",
+    storiesTitle: "Cuando un versículo no basta",
+    storiesSub: "Toca el widget y las historias están ahí. Unos cinco minutos cada una.",
+    midTitle: "Consigue el widget gratis",
+    midDesc: "Descarga Bible Tea. Mantén presionada tu pantalla de bloqueo o de inicio. Agrega el widget de Bible Tea. Un versículo nuevo cada mañana.",
+    aboutTitle: "Bible Tea frente a Bible Widgets",
+    about: [
+      "Bible Widgets es otra app. Bible Tea es una app de widget bíblico gratis: un versículo nuevo cada mañana en tu pantalla de bloqueo y de inicio, en iPhone y Android.",
+      "El widget es gratis. Detrás está el resto de Bible Tea — más de 300 historias bíblicas en audio corto, oraciones guiadas y versículo del día — cuando quieras más que una línea.",
+    ],
+    compare: {
+      title: "Lado a lado",
+      them: "Bible Widgets",
+      rows: [
+        { label: "Widget de versículo", tea: "Gratis — sin suscripción", them: "Mira su ficha de tienda" },
+        { label: "Pantalla de bloqueo", tea: "Sí", them: "Mira su ficha de tienda" },
+        { label: "Pantalla de inicio", tea: "Pequeño, mediano y grande", them: "Mira su ficha de tienda" },
+        { label: "Versículo nuevo", tea: "Cada mañana", them: "Mira su ficha de tienda" },
+        { label: "Más allá del widget", tea: "300+ historias bíblicas en audio, oraciones", them: "Mira su ficha de tienda" },
+        { label: "Plataformas", tea: "iPhone y Android", them: "Mira su ficha de tienda" },
+      ],
+    },
+    disclaimer: "Bible Widgets es marca de sus dueños. Esta página es de Bible Tea. No operamos ni hablamos por su app — mira su ficha de tienda para sus precios.",
+    faqTitle: "Preguntas sobre el widget gratis",
+    faqs: [
+      {
+        q: "¿Esto es la app Bible Widgets?",
+        a: "No. Esto es Bible Tea — otra app, con un widget de versículo bíblico gratis para tu pantalla de bloqueo y de inicio.",
+      },
+      {
+        q: "¿El widget de Bible Tea es gratis?",
+        a: "Sí. Descarga Bible Tea y agrega el widget. No necesitas suscripción para él. Un versículo nuevo aparece cada mañana.",
+      },
+      {
+        q: "¿Funciona en la pantalla de bloqueo?",
+        a: "Sí. En iPhone, mantén presionada la pantalla de bloqueo, toca Personalizar, toca el área de widgets y elige Bible Tea.",
+      },
+      {
+        q: "¿Funciona en Android?",
+        a: "Sí. Bible Tea está en iPhone y Android. Descárgala con los botones de esta página.",
+      },
+    ],
+    finalTitle: "Un versículo gratis en tu pantalla de bloqueo",
+    finalDesc: "Descarga Bible Tea. Agrega el widget. Diez segundos.",
+    linkApp: "Descarga la app",
+    linkStories: "Todas las historias",
+    linkSleep: "Historias para dormir",
+  },
 };
 
 const META: Record<LandingId, Pick<LandingCopy, "canonicalPath" | "esPath" | "campaign"> & { featuredIds: readonly string[] }> = {
@@ -619,6 +739,12 @@ const META: Record<LandingId, Pick<LandingCopy, "canonicalPath" | "esPath" | "ca
     campaign: "scroll",
     featuredIds: FEATURED.scroll,
   },
+  widgets: {
+    canonicalPath: "/bible-widgets-alternative",
+    esPath: "/alternativa-bible-widgets",
+    campaign: "widgets",
+    featuredIds: FEATURED.widgets,
+  },
 };
 
 export function getLanding(id: LandingId, locale: Locale): LandingCopy {
@@ -633,4 +759,4 @@ export function getLanding(id: LandingId, locale: Locale): LandingCopy {
   };
 }
 
-export const LANDING_IDS = ["bff", "adults", "beginners", "haven", "scroll"] as const satisfies LandingId[];
+export const LANDING_IDS = ["bff", "adults", "beginners", "haven", "scroll", "widgets"] as const satisfies LandingId[];

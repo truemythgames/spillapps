@@ -516,10 +516,9 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
         "The story of Jonah and the whale, and the Bible verse that goes with it. A prophet runs, a storm hits, a great fish swallows him. Jonah 1–4, as audio.",
     },
     es: {
-      title: "Historia de Jonás y la ballena | Bible Tea",
-      h1: "Historia de Jonás y la ballena",
+      title: "Jonás y la Ballena — Historia Completa (Jonás 1-4) - Bible Tea",
       description:
-        "Historia de Jonás y la ballena: un profeta huye, llega una tormenta y un gran pez se lo traga. Jonás 1–4, narrado como audio.",
+        "Un profeta huye de Dios, llega una tormenta y un gran pez se lo traga. Jonás y la ballena (Jonás 1–4) — qué pasó después, narrado como audio.",
     },
   },
   "jesus-flips-tables": {
@@ -566,10 +565,9 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
         "The story of Hosea and Gomer. God tells Hosea to marry her. She leaves — and he buys her back. Hosea 1–3, as audio.",
     },
     es: {
-      title: "Historia de Oseas y Gomer en la Biblia | Bible Tea",
-      h1: "Historia de Oseas y Gomer",
+      title: "Oseas y Gomer — La Historia de Amor Más Dolorosa - Bible Tea",
       description:
-        "Historia de Oseas y Gomer en la Biblia. Dios le dice a Oseas que se case con ella. Ella se va — y él la vuelve a comprar. Oseas 1–3, narrado.",
+        "Dios le dice a Oseas que se case con Gomer. Ella se va — y él la vuelve a comprar. Oseas 1–3 y lo que significa, narrado como audio.",
     },
   },
   "the-miraculous-catch": {
@@ -745,16 +743,14 @@ export function playlistSeo(id: string, locale: Locale): SeoOverride {
 export const CHARACTER_SEO: Record<string, LocalizedSeo> = {
   "ch-absalom": {
     en: {
-      title: "Absalom — Who He Was in the Bible | Bible Tea",
-      h1: "Absalom",
+      title: "Who Was Absalom in the Bible? — David's Son | Bible Tea",
       description:
-        "Absalom was David's son. He stole Israel's heart and rebelled against his father. Who Absalom was, and why he turned (2 Samuel 13–18), as audio.",
+        "Who was Absalom in the Bible? David's son who stole Israel's heart and rebelled. Why he turned on his father (2 Samuel 13–18), retold as audio.",
     },
     es: {
-      title: "Absalón — Quién era en la Biblia | Bible Tea",
-      h1: "Absalón",
+      title: "¿Quién era Absalón en la Biblia? — Hijo de David | Bible Tea",
       description:
-        "Absalón era el hijo de David. Robó el corazón de Israel y se rebeló contra su padre. Quién era Absalón, 2 Samuel 13–18, narrado como audio.",
+        "¿Quién era Absalón en la Biblia? El hijo de David que robó el corazón de Israel y se rebeló. 2 Samuel 13–18, narrado como audio.",
     },
   },
   "ch-isaac": {
