@@ -17,7 +17,7 @@ const showLent = now >= new Date("2027-01-15T00:00:00Z") && now < new Date("2027
 const today = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
 const { title, description } = verseOfTheDaySeo(locale, verse, now);
-const h1 = `Verse of the day — ${verse.ref}`;
+const h1 = `Bible Verse of the Day — ${verse.ref}`;
 const faqA5 = t(locale, "votd.faqA5").replace("{ref}", verse.ref).replace("{text}", verse.text);
 
 const breadcrumbLd = {

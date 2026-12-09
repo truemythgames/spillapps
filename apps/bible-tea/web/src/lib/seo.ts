@@ -1378,7 +1378,7 @@ export function verseOfTheDaySeo(
     };
   }
   return {
-    title: clampTitle(`Verse of the day — ${verse.ref} | Bible Tea`),
+    title: clampTitle(`Bible Verse of the Day — ${verse.ref} | Bible Tea`),
     description: clampDescription(
       `Today's verse of the day (${dateLabel}, ${verse.ref}): “${snippet}” Read it here, or add the bible verse widget.`,
     ),
