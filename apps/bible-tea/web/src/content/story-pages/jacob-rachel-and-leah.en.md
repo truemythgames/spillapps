@@ -61,7 +61,7 @@ No, a common misunderstanding. Jacob worked seven years, was given Leah, and the
 
 ### Did Jacob love Leah?
 
-Genesis says Jacob "loved also Rachel more than Leah" and that God "saw that Leah was hated" (29:30-31). The Hebrew can mean "loved less" rather than hated outright, but Leah plainly felt unloved, as the names of her sons show. Still, she bore him six sons and a daughter, and at the end of his life Jacob asked to lie in the family tomb at Machpelah, where he had buried Leah (49:31).
+Genesis says Jacob "loved also Rachel more than Leah" and that God "saw that Leah was hated" (29:30-31). The Hebrew can mean "loved less" rather than hated outright, but Leah felt unloved, as the names of her sons show. Still, she bore him six sons and a daughter, and the dying Jacob asked to lie in the family tomb at Machpelah, where he had buried Leah (49:31).
 
 ### What is the story of Rachel and Leah about?
 
