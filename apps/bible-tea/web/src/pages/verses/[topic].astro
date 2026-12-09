@@ -5,6 +5,8 @@ import { getLocale, localePath, t } from "../../lib/i18n";
 import { clampTitle, clampDescription } from "../../lib/seo";
 import { getVerseTopics, topicCopy, verseRef, verseText } from "../../lib/verse-topics";
 import { dayOfYear } from "../../lib/daily-verses";
+import { getVersePage } from "../../lib/verse-pages";
+import { marked } from "marked";
 
 export function getStaticPaths() {
   return getVerseTopics().map((topic) => ({
@@ -47,7 +49,12 @@ const itemListLd = {
   })),
 };
 
+const longform = getVersePage(topic.slug, locale);
+const longformSections = longform
+  ? await Promise.all(longform.sections.map(async (s) => ({ heading: s.heading, html: await marked.parse(s.body) })))
+  : [];
 const faqs = [
+  ...(longform?.faqs.map((f) => ({ q: f.q, a: f.aPlain })) ?? []),
   { q: t(locale, "verses.faqQ1").replace("{topic}", label), a: t(locale, "verses.faqA1") },
   { q: t(locale, "verses.faqQ2"), a: t(locale, "verses.faqA2") },
 ];
@@ -112,6 +119,21 @@ const faqLd = {
     .verse blockquote { font-family: 'Playfair Display', serif; font-size: 1.15rem; line-height: 1.5; margin: 0 0 0.5rem; color: var(--text); }
     .verse .note { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.65; margin: 0; }
 
+    .quick-answer {
+      max-width: 700px; margin: 0 auto 2rem; background: linear-gradient(135deg, rgba(200,162,255,0.08), rgba(107,92,231,0.08));
+      border: 1px solid rgba(200,162,255,0.2); border-radius: 14px; padding: 1.25rem 1.5rem;
+      color: var(--text); font-size: 1rem; line-height: 1.7;
+    }
+    .longform { max-width: 760px; margin: 3rem auto 0; }
+    .longform h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin: 2.5rem 0 1rem; }
+    .longform :global(h3) { font-size: 1.1rem; margin: 1.75rem 0 0.6rem; color: var(--text); }
+    .longform :global(p), .longform :global(li) { color: var(--text-secondary); font-size: 1.02rem; line-height: 1.85; }
+    .longform :global(p) { margin-bottom: 1rem; }
+    .longform :global(ul), .longform :global(ol) { padding-left: 1.4rem; margin-bottom: 1rem; }
+    .longform :global(blockquote) { border-left: 3px solid var(--primary); padding: 0.25rem 0 0.25rem 1rem; margin: 0 0 1rem; }
+    .longform :global(blockquote p) { color: var(--text); font-style: italic; }
+    .longform :global(a) { color: var(--primary); }
+
     .votd-link { display: block; text-align: center; margin: 1.5rem 0 0; color: var(--primary); font-weight: 600; text-decoration: none; }
     .votd-link:hover { text-decoration: underline; }
 
@@ -165,6 +187,7 @@ const faqLd = {
   </div>
 
   <div class="verses-content">
+    {longform?.quickAnswer && <p class="quick-answer">{longform.quickAnswer}</p>}
     <div class="crosslink">
       <a href={localePath(`/prayers/${topic.prayerSlug}`, locale)}>
         <div class="crosslink-label">{t(locale, "verses.prayerCta")}</div>
@@ -192,6 +215,17 @@ const faqLd = {
     ))}
 
     <a class="votd-link" href={localePath("/verse-of-the-day", locale)}>{t(locale, "verses.votdCta")}</a>
+
+    {longformSections.length > 0 && (
+      <article class="longform">
+        {longformSections.map((s) => (
+          <section>
+            <h2>{s.heading}</h2>
+            <Fragment set:html={s.html} />
+          </section>
+        ))}
+      </article>
+    )}
   </div>
 
   <section class="more">
