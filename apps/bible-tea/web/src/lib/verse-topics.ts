@@ -58,7 +58,7 @@ export const VERSE_TOPICS: VerseTopic[] = [
     esSlug: "amor",
     label: { en: "Love", es: "Amor" },
     h1: { en: "Bible Verses About Love", es: "Versículos de amor" },
-    title: { en: "Bible Verses About Love | Bible Tea", es: "Versículos de amor | Bible Tea" },
+    title: { en: "Bible Verses About Love: 44 Verses on God's Love | Bible Tea", es: "Versículos de amor | Bible Tea" },
     description: {
       en: "Bible verses about love — patient, kind, and not a performance. Read 1 Corinthians 13 and more, then hear the stories on Bible Tea.",
       es: "Versículos de amor: paciente, bondadoso, no un espectáculo. Lee 1 Corintios 13 y más, luego escucha las historias en Bible Tea.",
@@ -116,7 +116,7 @@ export const VERSE_TOPICS: VerseTopic[] = [
     esSlug: "ansiedad",
     label: { en: "Anxiety", es: "Ansiedad" },
     h1: { en: "Bible Verses for Anxiety", es: "Versículos para la ansiedad" },
-    title: { en: "Bible Verses for Anxiety | Bible Tea", es: "Versículos para la ansiedad | Bible Tea" },
+    title: { en: "Bible Verses for Anxiety: 43 Calming Verses for Worry | Bible Tea", es: "Versículos para la ansiedad | Bible Tea" },
     description: {
       en: "Bible verses for anxiety when your mind will not sit down. Philippians 4, 1 Peter 5, and a prayer you can actually say.",
       es: "Versículos para la ansiedad cuando la mente no se sienta. Filipenses 4, 1 Pedro 5, y una oración que sí puedes decir.",
@@ -144,8 +144,8 @@ export const VERSE_TOPICS: VerseTopic[] = [
     slug: "encouragement",
     esSlug: "animo",
     label: { en: "Encouragement", es: "Ánimo" },
-    h1: { en: "Encouraging Bible Verses", es: "Versículos de ánimo" },
-    title: { en: "Encouraging Bible Verses | Bible Tea", es: "Versículos de ánimo | Bible Tea" },
+    h1: { en: "Bible Verses for Encouragement", es: "Versículos de ánimo" },
+    title: { en: "Bible Verses for Encouragement: 45 Encouraging Verses | Bible Tea", es: "Versículos de ánimo | Bible Tea" },
     description: {
       en: "Encouraging Bible verses for a day that already feels lost. Short scripture that talks you back onto your feet.",
       es: "Versículos de ánimo para un día que ya se siente perdido. Escritura corta que te vuelve a poner de pie.",
