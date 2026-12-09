@@ -13,6 +13,7 @@ const verse = getVerseOfTheDay(now, locale);
 const verseEn = getVerseOfTheDay(now, "en");
 const reflection = getVerseReflection(verseEn, verse, locale);
 const upcoming = getUpcomingVerses(locale, 7);
+const showLent = now >= new Date("2027-01-15T00:00:00Z") && now < new Date("2027-03-29T00:00:00Z");
 const today = now.toLocaleDateString("es-ES", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
 const { title, description } = verseOfTheDaySeo(locale, verse, now);
@@ -241,6 +242,8 @@ const webPageLd = {
     </div>
     <div class="cross-links">
       <a class="cross-btn" href={localePath("/widget", locale)}>{t(locale, "votd.widgetLink")}</a>
+      {showLent && <a class="cross-btn" href="/es/devocional-de-cuaresma/">{t(locale, "votd.lentLink")}</a>}
+      <a class="cross-btn" href="/es/biblia-en-un-ano/">{t(locale, "votd.yearLink")}</a>
       <a class="cross-btn" href={localePath("/prayer-for-today", locale)}>{t(locale, "votd.pftLink")}</a>
       <a class="cross-btn" href={localePath("/verses/strength", locale)}>{t(locale, "votd.strengthLink")}</a>
       <a class="cross-btn" href={localePath("/kjv-verse-of-the-day", locale)}>{t(locale, "votd.kjvLink")}</a>
