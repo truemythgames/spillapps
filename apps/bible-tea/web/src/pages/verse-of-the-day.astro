@@ -421,6 +421,9 @@ const webPageLd = {
         <div class="widget-feature"><span class="widget-feature-check">✓</span> {t(locale, "votd.widgetF3")}</div>
       </div>
       <StoreButtons variant="hero" campaign={`${storeCampaign}-widget`} />
+      {locale === "en" && (
+        <p class="widget-promo-desc" style="margin-top:1.25rem;">Run a church or ministry website? <a href="/bible-verse-widget-for-website/" style="color:var(--primary);">Add this verse of the day to your site for free</a>.</p>
+      )}
     </div>
 
     <section class="about-section">

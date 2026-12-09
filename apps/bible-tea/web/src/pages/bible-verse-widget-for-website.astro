@@ -1,0 +1,224 @@
+---
+import Base from "../layouts/Base.astro";
+import StoreButtons from "../components/StoreButtons.astro";
+import { embedSnippet } from "../lib/votd-embed";
+
+const title = "Free Bible Verse of the Day Widget for Your Website | Bible Tea";
+const description =
+  "Add a free Bible verse of the day to your church or ministry website. Copy one snippet; a new verse appears every day, in English or Spanish. No sign-up.";
+const pageUrl = "https://bibletea.app/bible-verse-widget-for-website/";
+
+const snippets = [
+  { id: "light", label: "Light", code: embedSnippet("en", "light") },
+  { id: "dark", label: "Dark", code: embedSnippet("en", "dark") },
+  { id: "es", label: "Spanish", code: embedSnippet("es", "light") },
+];
+
+const faqs = [
+  {
+    q: "Is the Bible verse widget really free?",
+    a: "Yes. The verse of the day widget is free for churches, ministries, schools, blogs and personal sites. There is no sign-up, no account and no limit on page views. The only thing we ask is that you keep the small \"Bible Verse of the Day by Bible Tea\" credit link that comes with the snippet.",
+  },
+  {
+    q: "How do I add a Bible verse of the day to my website?",
+    a: "Copy the snippet on this page and paste it into your site's HTML where you want the verse to appear. On WordPress, use a Custom HTML block or widget. On Squarespace, use a Code block. On Wix, use Embed Code, and on Webflow an Embed element. The verse shows up as soon as you publish.",
+  },
+  {
+    q: "Does the verse change every day automatically?",
+    a: "Yes. The widget picks the verse from your visitor's own date, so it switches to the new verse at midnight in their time zone. You never need to update anything. Everyone who visits on the same day sees the same verse that is on the Bible Tea verse of the day page.",
+  },
+  {
+    q: "Will the widget slow down my site?",
+    a: "No. The script is small, loads asynchronously so it never blocks your page, is cached for a day, and uses no cookies, trackers or ads. It only adds a styled box with the verse, its reference and the credit link.",
+  },
+  {
+    q: "Can I use it on a dark website or in Spanish?",
+    a: "Yes. Use the dark snippet for dark backgrounds and the Spanish snippet for a Spanish versículo del día. You can also place several widgets on the same page; each one shows today's verse.",
+  },
+];
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://bibletea.app/" },
+    { "@type": "ListItem", position: 2, name: "Verse of the Day", item: "https://bibletea.app/verse-of-the-day/" },
+    { "@type": "ListItem", position: 3, name: "Widget for Websites", item: pageUrl },
+  ],
+};
+
+const howToLd = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to add a Bible verse of the day to your website",
+  step: [
+    { "@type": "HowToStep", position: 1, name: "Pick a style", text: "Choose the light, dark or Spanish snippet." },
+    { "@type": "HowToStep", position: 2, name: "Copy the snippet", text: "Click Copy to copy the HTML snippet." },
+    { "@type": "HowToStep", position: 3, name: "Paste it into your site", text: "Paste it into a Custom HTML, Code or Embed block and publish." },
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+---
+
+<Base title={title} description={description} canonicalPath="/bible-verse-widget-for-website" localized={false} jsonLd={[breadcrumbLd, howToLd, faqLd]}>
+  <style>
+    .bc { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); max-width: 1000px; margin: 0 auto; padding: 6.5rem 2rem 0; flex-wrap: wrap; }
+    .bc a { color: var(--text-muted); text-decoration: none; }
+    .bc a:hover { color: var(--primary); }
+    .bc .sep { opacity: 0.4; }
+
+    .hero { text-align: center; max-width: 760px; margin: 0 auto; padding: 2rem 2rem 1rem; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, var(--text) 0%, var(--primary) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7; }
+
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 1.5rem 2rem 2rem; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+    .panel h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 1rem; }
+    .preview-light { background: #f7f5fc; border-radius: 16px; padding: 1.5rem; }
+    .preview-dark { background: #0d0b1a; border-radius: 16px; padding: 1.5rem; margin-top: 1rem; }
+
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .tabs button {
+      font: inherit; font-size: 0.85rem; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--surface-border); color: var(--text-secondary);
+    }
+    .tabs button[aria-selected="true"] { border-color: var(--primary); color: var(--text); }
+    .code { position: relative; }
+    .code pre {
+      background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px;
+      padding: 1.1rem 1.2rem; font-size: 0.8rem; line-height: 1.6; color: var(--text); white-space: pre-wrap; word-break: break-all;
+    }
+    .code pre[hidden] { display: none; }
+    .copy {
+      margin-top: 0.75rem; font: inherit; font-weight: 600; padding: 0.65rem 1.4rem; border-radius: 999px; cursor: pointer;
+      border: none; color: #fff; background: linear-gradient(135deg, #8b6cf0, #6b5ce7);
+    }
+    .note { color: var(--text-muted); font-size: 0.85rem; line-height: 1.6; margin-top: 0.75rem; }
+
+    .steps { max-width: 760px; margin: 2.5rem auto 0; }
+    .steps h2, .faq-section h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1rem; }
+    .steps ol { padding-left: 1.4rem; color: var(--text-secondary); line-height: 1.85; }
+    .steps li { margin-bottom: 0.5rem; }
+    .steps p { color: var(--text-secondary); line-height: 1.8; margin-top: 1rem; }
+    .steps a, .faq-item a { color: var(--primary); }
+
+    .faq-section { max-width: 760px; margin: 0 auto; padding: 3rem 2rem; }
+    .faq-item { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; margin-bottom: 0.6rem; overflow: hidden; }
+    .faq-item summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; color: var(--text); list-style: none; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item p { padding: 0 1.25rem 1rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+
+    .bottom-cta { text-align: center; padding: 3rem 2rem; }
+    .bottom-cta h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 3vw, 1.9rem); margin-bottom: 0.75rem; }
+    .bottom-cta p { color: var(--text-secondary); margin: 0 auto 1.5rem; max-width: 480px; }
+
+      @media (max-width: 800px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .bc { padding: 5.5rem 1.25rem 0; }
+      .wrap { padding: 1rem 1.25rem 2rem; }
+    }
+  </style>
+
+  <div class="bc" role="navigation" aria-label="Breadcrumb">
+    <a href="/">Home</a><span class="sep">/</span>
+    <a href="/verse-of-the-day/">Verse of the Day</a><span class="sep">/</span>
+    <span>Widget for Websites</span>
+  </div>
+
+  <div class="hero">
+    <h1>Free Bible Verse of the Day Widget for Your Website</h1>
+    <p>Give your church, ministry or blog a fresh verse every morning. Paste one snippet and a new Bible verse appears each day, automatically. Free, no sign-up, no ads.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="panel">
+        <h2>Live preview</h2>
+        <div class="preview-light">
+          <div class="bibletea-votd">
+            <a href="/verse-of-the-day/">Bible Verse of the Day</a> by <a href="/">Bible Tea</a>
+          </div>
+        </div>
+        <div class="preview-dark">
+          <div class="bibletea-votd" data-theme="dark">
+            <a href="/verse-of-the-day/">Bible Verse of the Day</a> by <a href="/">Bible Tea</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Copy the code</h2>
+        <div class="tabs" role="tablist">
+          {snippets.map((s, i) => (
+            <button type="button" role="tab" data-tab={s.id} aria-selected={i === 0 ? "true" : "false"}>{s.label}</button>
+          ))}
+        </div>
+        <div class="code">
+          {snippets.map((s, i) => (
+            <pre data-code={s.id} hidden={i !== 0}><code>{s.code}</code></pre>
+          ))}
+          <button type="button" class="copy" id="copy-snippet">Copy code</button>
+        </div>
+        <p class="note">Works on WordPress, Squarespace, Wix, Webflow, Shopify and any HTML page. Please keep the credit link; it's what keeps the widget free.</p>
+      </div>
+    </div>
+
+    <section class="steps">
+      <h2>How to add it</h2>
+      <ol>
+        <li><strong>WordPress:</strong> add a Custom HTML block (or Appearance → Widgets → Custom HTML) and paste the code.</li>
+        <li><strong>Squarespace:</strong> add a Code block, paste the code, and turn off "Display source".</li>
+        <li><strong>Wix:</strong> Add → Embed Code → Embed HTML, then paste the code.</li>
+        <li><strong>Webflow / Shopify / plain HTML:</strong> paste it into an Embed element, a Custom Liquid section, or straight into your page.</li>
+      </ol>
+      <p>The verse is the same one on our <a href="/verse-of-the-day/">Bible verse of the day</a> page and changes at midnight in your visitor's time zone. Want it on your phone too? Get the free <a href="/widget/">Bible verse widget</a> for your home and lock screen.</p>
+    </section>
+  </div>
+
+  <section class="faq-section">
+    <h2>Frequently asked questions</h2>
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="bottom-cta">
+    <h2>Hear the Bible come alive</h2>
+    <p>Bible Tea turns 300+ Bible stories into immersive audio. Free to try.</p>
+    <StoreButtons variant="hero" campaign="en-web-embed" />
+  </section>
+
+  <script is:inline src="/embed/votd.js" async></script>
+  <script is:inline>
+    (function () {
+      var current = "light";
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          current = btn.getAttribute("data-tab");
+          document.querySelectorAll("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+          document.querySelectorAll("[data-code]").forEach(function (p) { p.hidden = p.getAttribute("data-code") !== current; });
+        });
+      });
+      var copy = document.getElementById("copy-snippet");
+      copy.addEventListener("click", function () {
+        var code = document.querySelector('[data-code="' + current + '"]').textContent;
+        navigator.clipboard.writeText(code).then(function () {
+          copy.textContent = "Copied!";
+          setTimeout(function () { copy.textContent = "Copy code"; }, 1800);
+        });
+      });
+    })();
+  </script>
+</Base>

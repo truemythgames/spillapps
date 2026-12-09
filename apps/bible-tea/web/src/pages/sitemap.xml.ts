@@ -8,6 +8,7 @@ const NO_LOCALE_PAGES = new Set([
   "/privacy",
   "/terms",
   "/feed.xml",
+  "/bible-verse-widget-for-website",
   ...getGuides("en").map((g) => `/${g.slug}`),
   ...getGuides("es").map((g) => `/es/${g.slug}`),
 ]);
@@ -75,6 +76,7 @@ export const GET: APIRoute = async () => {
     { path: "/verses", lastmod: today, changefreq: "weekly", priority: 0.85 },
     { path: "/widget", lastmod: today, changefreq: "weekly", priority: 0.95 },
     { path: "/bible-widgets-alternative", lastmod: today, changefreq: "weekly", priority: 0.85 },
+    { path: "/bible-verse-widget-for-website", lastmod: "2026-12-10T00:00:00.000Z", changefreq: "monthly", priority: 0.7 },
     { path: "/feed.xml", lastmod: today, changefreq: "daily", priority: 0.4 },
     { path: "/privacy", lastmod: "2026-03-26T00:00:00.000Z", changefreq: "yearly", priority: 0.3 },
     { path: "/terms", lastmod: "2026-04-13T00:00:00.000Z", changefreq: "yearly", priority: 0.3 },

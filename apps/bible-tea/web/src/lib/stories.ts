@@ -20,11 +20,16 @@ export const APP_STORE_URL =
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=app.bibletea";
 
+/** App Store Connect only records `ct` campaigns when the provider token is present too. */
+const APP_STORE_PROVIDER_TOKEN = "121860362";
+
 /** Campaign token so App Store / Play can attribute installs (e.g. es-votd). */
 export function appStoreUrl(campaign?: string): string {
   if (!campaign) return APP_STORE_URL;
   const u = new URL(APP_STORE_URL);
+  u.searchParams.set("pt", APP_STORE_PROVIDER_TOKEN);
   u.searchParams.set("ct", campaign);
+  u.searchParams.set("mt", "8");
   return u.toString();
 }
 
