@@ -517,6 +517,7 @@ const jsonLdItems = [siteLd, orgLd, podcastLd, ...pageJsonLd];
     {guides.length > 0 && (
       <div class="footer-links">
         {guides.map((g) => <a href={guidePath(g)}>{g.breadcrumb}</a>)}
+        {locale === "en" && <a href="/random-bible-verse/">Random Bible Verse</a>}
       </div>
     )}
     <p>{t(locale, "footer.rights")}</p>

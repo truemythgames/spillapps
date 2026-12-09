@@ -1,0 +1,344 @@
+---
+import Base from "../layouts/Base.astro";
+import StoreButtons from "../components/StoreButtons.astro";
+import { getRandomVerses, RANDOM_TOPICS, topicHubSlugs } from "../lib/random-verses";
+import { dayOfYear } from "../lib/daily-verses";
+
+const verses = getRandomVerses();
+const hubs = topicHubSlugs();
+const initial = verses.length ? verses[(dayOfYear() * 7) % verses.length] : { ref: "", text: "", topics: [] };
+const topics = RANDOM_TOPICS.map((t) => ({ ...t, count: verses.filter((v) => v.topics.includes(t.slug)).length })).filter((t) => t.count > 0);
+
+const byTopic = (() => {
+  const seen = new Set<string>();
+  return topics.map((t) => {
+    const list = verses.filter((v) => v.topics[0] === t.slug && !seen.has(v.ref));
+    list.forEach((v) => seen.add(v.ref));
+    return { ...t, list };
+  }).filter((g) => g.list.length > 0);
+})();
+
+const title = "Random Bible Verse Generator — Get a Verse + Wallpaper | Bible Tea";
+const description = `Random Bible verse generator with ${verses.length || 300} verses. Pick a topic like love, hope or anxiety, get a new verse, and save it as a phone wallpaper.`;
+const pageUrl = "https://bibletea.app/random-bible-verse/";
+
+const faqs = [
+  {
+    q: "How does the random Bible verse generator work?",
+    a: `Tap "New verse" and the generator picks one of ${verses.length || 300} hand-picked Bible verses at random, without repeating until you've seen them all. Choose a topic such as love, hope, peace or anxiety to only draw verses about that. Every verse is from the World English Bible, a public domain translation.`,
+  },
+  {
+    q: "Can I turn a Bible verse into a phone wallpaper?",
+    a: "Yes. Pick a style under the verse and tap \"Download wallpaper\". You get a full-resolution image sized for iPhone and Android lock screens, with the verse and its reference. Save it to Photos and set it as your wallpaper or lock screen.",
+  },
+  {
+    q: "What is a good random Bible verse for today?",
+    a: "Popular verses for any day include Lamentations 3:22-23 (his mercies are new every morning), Psalm 118:24, Isaiah 41:10 and Jeremiah 29:11. For one fixed verse each day that everyone shares, see the Bible verse of the day; for a surprise, use the generator above.",
+  },
+  {
+    q: "Is it okay to open the Bible to a random verse?",
+    a: "Reading a single verse is a good way to start, but the Bible was written as whole books, so a verse means most when you read it in context. Use the generator for encouragement, then read the chapter around the verse to see what it meant to its first readers.",
+  },
+  {
+    q: "Which Bible translation do these verses use?",
+    a: "All verses come from the World English Bible (WEB), a modern English translation in the public domain. That means you can share the text and the wallpapers freely, on social media, in church slides or in print, without asking permission.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Random Bible Verse Generator",
+    url: pageUrl,
+    applicationCategory: "ReligionApplication",
+    operatingSystem: "Any",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    publisher: { "@type": "Organization", name: "Bible Tea", url: "https://bibletea.app/" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://bibletea.app/" },
+      { "@type": "ListItem", position: 2, name: "Random Bible Verse", item: pageUrl },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+---
+
+<Base title={title} description={description} canonicalPath="/random-bible-verse" localized={false} jsonLd={jsonLd}>
+  <style>
+    .bc { display: flex; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); max-width: 900px; margin: 0 auto; padding: 6.5rem 2rem 0; }
+    .bc a { color: var(--text-muted); text-decoration: none; }
+    .bc .sep { opacity: 0.4; }
+
+    .hero { text-align: center; max-width: 760px; margin: 0 auto; padding: 1.5rem 2rem 0.5rem; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 0.6rem;
+      background: linear-gradient(135deg, var(--text) 0%, var(--primary) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.7; }
+
+    .tool { max-width: 760px; margin: 0 auto; padding: 1.5rem 2rem 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-bottom: 1.25rem; }
+    .chips button, .styles button {
+      font: inherit; font-size: 0.85rem; padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--surface-border); color: var(--text-secondary);
+    }
+    .chips button[aria-pressed="true"], .styles button[aria-pressed="true"] { border-color: var(--primary); color: var(--text); background: rgba(200,162,255,0.12); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--surface-border); border-left: 4px solid var(--primary);
+      border-radius: 18px; padding: 2.25rem 2rem; text-align: center; min-height: 220px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .card blockquote { font-family: 'Playfair Display', serif; font-size: clamp(1.35rem, 3.2vw, 1.85rem); line-height: 1.45; color: var(--text); margin: 0 0 1rem; }
+    .card .ref { color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+    .card .ref a { color: inherit; text-decoration: none; }
+    .card .tr { color: var(--text-muted); font-size: 0.75rem; margin-top: 0.35rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 1.25rem 0 1.5rem; }
+    .btn { font: inherit; font-weight: 600; padding: 0.7rem 1.35rem; border-radius: 999px; cursor: pointer; border: 1px solid var(--surface-border); background: var(--surface); color: var(--text); }
+    .btn.primary { border: none; color: #fff; background: linear-gradient(135deg, #8b6cf0, #6b5ce7); }
+
+    .wall { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 16px; padding: 1.25rem 1.4rem; text-align: center; }
+    .wall h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 0.75rem; }
+    .styles { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-bottom: 0.9rem; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px; }
+    .wall p { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.75rem; }
+
+    .app-cta { max-width: 760px; margin: 2rem auto 0; padding: 1.5rem 2rem; text-align: center; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(200,162,255,0.08), rgba(107,92,231,0.08)); border: 1px solid rgba(200,162,255,0.2); }
+    .app-cta h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .app-cta p { color: var(--text-secondary); margin-bottom: 1rem; }
+
+    .content { max-width: 760px; margin: 0 auto; padding: 2.5rem 2rem 0; }
+    .content h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin: 2rem 0 0.9rem; }
+    .content p, .content li { color: var(--text-secondary); line-height: 1.85; }
+    .content a { color: var(--primary); }
+    .topic-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .topic-links a { font-size: 0.9rem; text-decoration: none; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 999px; padding: 0.4rem 0.9rem; }
+    .group { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; margin-bottom: 0.6rem; }
+    .group summary { padding: 0.9rem 1.2rem; cursor: pointer; font-weight: 600; color: var(--text); }
+    .group ul { list-style: none; padding: 0 1.2rem 1rem; margin: 0; }
+    .group li { padding: 0.45rem 0; border-top: 1px solid var(--surface-border); font-size: 0.95rem; }
+    .group li strong { color: var(--text); }
+
+    .faq-section { max-width: 760px; margin: 0 auto; padding: 2.5rem 2rem; }
+    .faq-section h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1rem; }
+    .faq-item { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; margin-bottom: 0.6rem; }
+    .faq-item summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; color: var(--text); }
+    .faq-item p { padding: 0 1.25rem 1rem; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+
+    @media (max-width: 640px) {
+      .bc { padding: 5.5rem 1.25rem 0; }
+      .tool, .content, .faq-section { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .card { padding: 1.75rem 1.25rem; }
+      .app-cta { margin-left: 1.25rem; margin-right: 1.25rem; }
+    }
+  </style>
+
+  <div class="bc" role="navigation" aria-label="Breadcrumb">
+    <a href="/">Home</a><span class="sep">/</span><span>Random Bible Verse</span>
+  </div>
+
+  <div class="hero">
+    <h1>Random Bible Verse Generator</h1>
+    <p>Get a random Bible verse in one tap. Pick a topic, draw a new verse, and save your favorite as a phone wallpaper.</p>
+  </div>
+
+  <div class="tool">
+    <div class="chips" role="group" aria-label="Topic">
+      <button type="button" data-topic="all" aria-pressed="true">All verses</button>
+      {topics.map((t) => <button type="button" data-topic={t.slug} aria-pressed="false">{t.label}</button>)}
+    </div>
+
+    <div class="card" aria-live="polite">
+      <blockquote id="rv-text">“{initial.text}”</blockquote>
+      <div class="ref" id="rv-ref">{initial.ref}</div>
+      <div class="tr">World English Bible</div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="rv-next">New verse</button>
+      <button type="button" class="btn" id="rv-copy">Copy</button>
+      <button type="button" class="btn" id="rv-share">Share</button>
+    </div>
+
+    <div class="wall">
+      <h2>Save it as a wallpaper</h2>
+      <div class="styles" role="group" aria-label="Wallpaper style">
+        <button type="button" data-style="dusk" aria-pressed="true"><span class="swatch" style="background:linear-gradient(135deg,#2a1b4d,#8b6cf0)"></span>Dusk</button>
+        <button type="button" data-style="night" aria-pressed="false"><span class="swatch" style="background:#0d0b1a"></span>Night</button>
+        <button type="button" data-style="dawn" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#fde2c8,#f6a6b2)"></span>Dawn</button>
+        <button type="button" data-style="sage" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#e4ede2,#9db8a0)"></span>Sage</button>
+      </div>
+      <button type="button" class="btn primary" id="rv-wall">Download wallpaper</button>
+      <p>Sized for iPhone and Android lock screens. Free to use and share.</p>
+    </div>
+  </div>
+
+  <section class="app-cta">
+    <h2>A new verse on your lock screen, every day</h2>
+    <p>Skip the downloads: the free <a href="/widget/" style="color:var(--primary)">Bible Tea widget</a> puts a fresh verse on your home and lock screen each morning.</p>
+    <StoreButtons variant="hero" campaign="en-random-verse" />
+  </section>
+
+  <div class="content">
+    <h2>Random Bible verses by topic</h2>
+    <p>Choose a topic above to draw only from those verses, or read a full set of verses on each subject:</p>
+    <div class="topic-links">
+      {topics.filter((t) => hubs.has(t.slug)).map((t) => <a href={`/verses/${t.slug}/`}>Bible verses about {t.label.toLowerCase()}</a>)}
+    </div>
+
+    <h2>How to use a random verse</h2>
+    <p>A single verse is a good way to start the day, but it means the most in context. When a verse catches you, read the chapter it comes from, pray it back to God in your own words, or write it somewhere you'll see it. For one shared verse each day, see the <a href="/verse-of-the-day/">Bible verse of the day</a>; to hear the stories behind the verses, browse <a href="/stories/">Bible stories</a>.</p>
+
+    <h2>All {verses.length} verses in the generator</h2>
+    {byTopic.map((g) => (
+      <details class="group">
+        <summary>{g.label} ({g.list.length})</summary>
+        <ul>
+          {g.list.map((v) => <li><strong>{v.ref}</strong>: "{v.text}"</li>)}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <section class="faq-section">
+    <h2>Frequently asked questions</h2>
+    {faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <script type="application/json" id="rv-data" set:html={JSON.stringify(verses.map((v) => [v.ref, v.text, v.topics]))} />
+  <script is:inline>
+    (function () {
+      var V = JSON.parse(document.getElementById("rv-data").textContent);
+      var textEl = document.getElementById("rv-text");
+      var refEl = document.getElementById("rv-ref");
+      var topic = new URLSearchParams(location.search).get("topic") || "all";
+      var style = "dusk";
+      var bag = [];
+      var current = null;
+
+      function pool() { return V.filter(function (v) { return topic === "all" || v[2].indexOf(topic) !== -1; }); }
+      function next() {
+        if (!bag.length) {
+          bag = pool().slice();
+          for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+        }
+        current = bag.pop();
+        if (!current) return;
+        textEl.textContent = "\u201c" + current[1] + "\u201d";
+        refEl.textContent = current[0];
+      }
+      function setTopic(t) {
+        topic = t;
+        if (!pool().length) topic = "all";
+        document.querySelectorAll("[data-topic]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-topic") === topic ? "true" : "false"); });
+        var url = new URL(location.href);
+        if (topic === "all") url.searchParams.delete("topic"); else url.searchParams.set("topic", topic);
+        history.replaceState(null, "", url);
+        bag = [];
+        next();
+      }
+      document.querySelectorAll("[data-topic]").forEach(function (b) {
+        b.addEventListener("click", function () { setTopic(b.getAttribute("data-topic")); });
+      });
+      document.getElementById("rv-next").addEventListener("click", next);
+      document.addEventListener("keydown", function (e) { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); next(); } });
+
+      function shareText() { return "\u201c" + current[1] + "\u201d \u2014 " + current[0] + "\nhttps://bibletea.app/random-bible-verse/"; }
+      var copyBtn = document.getElementById("rv-copy");
+      copyBtn.addEventListener("click", function () {
+        navigator.clipboard.writeText(shareText()).then(function () { copyBtn.textContent = "Copied!"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1500); });
+      });
+      var shareBtn = document.getElementById("rv-share");
+      if (!navigator.share) shareBtn.style.display = "none";
+      shareBtn.addEventListener("click", function () { navigator.share({ text: shareText() }).catch(function () {}); });
+
+      var STYLES = {
+        dusk: { bg: ["#2a1b4d", "#6b4fc9", "#8b6cf0"], fg: "#ffffff", sub: "rgba(255,255,255,0.78)" },
+        night: { bg: ["#06050d", "#0d0b1a", "#1d1838"], fg: "#f3f0ff", sub: "rgba(200,162,255,0.85)" },
+        dawn: { bg: ["#fde2c8", "#f9c4bd", "#f6a6b2"], fg: "#3a2230", sub: "rgba(58,34,48,0.7)" },
+        sage: { bg: ["#eef3ec", "#c9dbc6", "#9db8a0"], fg: "#22332a", sub: "rgba(34,51,42,0.7)" },
+      };
+      document.querySelectorAll("[data-style]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          style = b.getAttribute("data-style");
+          document.querySelectorAll("[data-style]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        });
+      });
+
+      function wrap(ctx, text, maxW) {
+        var words = text.split(" "), lines = [], line = "";
+        for (var i = 0; i < words.length; i++) {
+          var test = line ? line + " " + words[i] : words[i];
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; } else line = test;
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+      function drawWallpaper() {
+        var W = 1179, H = 2556, s = STYLES[style];
+        var c = document.createElement("canvas"); c.width = W; c.height = H;
+        var ctx = c.getContext("2d");
+        var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
+        g.addColorStop(0, s.bg[0]); g.addColorStop(0.55, s.bg[1]); g.addColorStop(1, s.bg[2]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        var text = "\u201c" + current[1] + "\u201d", size = 92, lines, lh;
+        do {
+          ctx.font = "600 " + size + "px 'Playfair Display', Georgia, serif";
+          lines = wrap(ctx, text, W - 200);
+          lh = size * 1.32;
+          size -= 4;
+        } while (lines.length * lh > 1150 && size > 40);
+        var blockH = lines.length * lh + 130;
+        var y = 1480 - blockH / 2;
+        ctx.fillStyle = s.fg; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y + i * lh); });
+        ctx.font = "600 46px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = s.sub;
+        ctx.fillText(current[0], W / 2, y + lines.length * lh + 60);
+        ctx.font = "500 34px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.globalAlpha = 0.6;
+        ctx.fillText("Bible Tea \u00b7 bibletea.app", W / 2, H - 190);
+        ctx.globalAlpha = 1;
+        return c;
+      }
+      document.getElementById("rv-wall").addEventListener("click", function () {
+        var ready = document.fonts && document.fonts.load ? document.fonts.load("600 64px 'Playfair Display'") : Promise.resolve();
+        ready.catch(function () {}).then(function () {
+          drawWallpaper().toBlob(function (blob) {
+            var name = "bible-verse-" + current[0].toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+            var file = new File([blob], name, { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+              navigator.share({ files: [file] }).catch(function () {});
+              return;
+            }
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+          }, "image/png");
+        });
+      });
+
+      current = [refEl.textContent, textEl.textContent.replace(/^[\u201c"]|[\u201d"]$/g, ""), []];
+      if (topic !== "all") setTopic(topic);
+    })();
+  </script>
+</Base>

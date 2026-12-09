@@ -375,6 +375,7 @@ const webPageLd = {
       <a class="cross-btn" href={localePath("/widget", locale)}>{t(locale, "votd.widgetLink")}</a>
       {showLent && <a class="cross-btn" href="/lent-devotional/">{t(locale, "votd.lentLink")}</a>}
       <a class="cross-btn" href="/bible-in-a-year/">{t(locale, "votd.yearLink")}</a>
+      {locale === "en" && <a class="cross-btn" href="/random-bible-verse/">Random Bible verse →</a>}
       <a class="cross-btn" href={localePath("/prayer-for-today", locale)}>{t(locale, "votd.pftLink")}</a>
       <a class="cross-btn" href={localePath("/verses/strength", locale)}>{t(locale, "votd.strengthLink")}</a>
       <a class="cross-btn" href={localePath("/kjv-verse-of-the-day", locale)}>{t(locale, "votd.kjvLink")}</a>

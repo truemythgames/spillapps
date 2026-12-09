@@ -215,6 +215,9 @@ const faqLd = {
     ))}
 
     <a class="votd-link" href={localePath("/verse-of-the-day", locale)}>{t(locale, "verses.votdCta")}</a>
+    {locale === "en" && (
+      <a class="votd-link" href={`/random-bible-verse/?topic=${topic.slug}`}>Get a random Bible verse about {label.toLowerCase()} →</a>
+    )}
 
     {longformSections.length > 0 && (
       <article class="longform">
