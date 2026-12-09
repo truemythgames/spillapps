@@ -427,6 +427,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
     },
   },
   "ruth-and-naomi": {
+    en: {
+      title: "The Story of Ruth and Naomi — Ruth 1-4 Explained - Bible Tea",
+      h1: "The Story of Ruth and Naomi",
+      description:
+        "\"Where you go, I will go.\" The story of Ruth and Naomi in the Bible: loss, loyalty, Boaz, and the ending that led to King David. Ruth 1-4, explained.",
+    },
     es: {
       title: "Rut y Noemí — Historia Completa (Rut 1-4) - Bible Tea",
       description:
@@ -506,6 +512,61 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       title: "David y Goliat — Historia Completa (1 Samuel 17) - Bible Tea",
       description:
         "Un pastor, un gigante y una piedra. Cómo David venció a Goliat — la historia del menospreciado que todavía impacta. 1 Samuel 17, narrado como audio.",
+    },
+  },
+  "samson-and-delilah": {
+    en: {
+      title: "Samson and Delilah — Bible Story, Summary & Meaning - Bible Tea",
+      h1: "Samson and Delilah",
+      description:
+        "The story of Samson and Delilah in the Bible: his secret, her betrayal, the haircut, and the temple that came down. Judges 16 summary and meaning.",
+    },
+  },
+  "david-and-bathsheba": {
+    en: {
+      title: "David and Bathsheba — The Story in 2 Samuel 11-12 - Bible Tea",
+      h1: "David and Bathsheba",
+      description:
+        "The story of David and Bathsheba: a rooftop, a cover-up, Uriah's death, and Nathan's \"You are the man.\" 2 Samuel 11-12 explained, with what it means.",
+    },
+  },
+  "deborah-and-jael": {
+    en: {
+      title: "Deborah, Jael & Sisera — The Tent Peg (Judges 4-5) - Bible Tea",
+      description:
+        "The story of Deborah and Jael in the Bible: a judge, a general who won't go alone, and Jael's tent peg through Sisera. Judges 4-5 explained.",
+    },
+  },
+  "esther-saves-her-people": {
+    en: {
+      title: "The Story of Esther — \"For Such a Time as This\" - Bible Tea",
+      h1: "The Story of Esther",
+      description:
+        "The story of Queen Esther in the Bible: Haman's plot, Mordecai's warning, and a queen who risked her life. \"For such a time as this\" explained.",
+    },
+  },
+  "the-crucifixion": {
+    en: {
+      title: "The Crucifixion of Jesus — What Happened on Good Friday - Bible Tea",
+      h1: "The Crucifixion of Jesus",
+      description:
+        "What happened at the crucifixion of Jesus: the trial, Golgotha, the seven last words, and why it matters. The Good Friday story from the Gospels.",
+    },
+  },
+  "the-last-supper": {
+    en: {
+      title: "The Last Supper — What Happened & What It Means - Bible Tea",
+      h1: "The Last Supper",
+      description:
+        "The Last Supper in the Bible: bread, wine, foot washing, and Judas walking out into the night. What happened that Thursday and what it means today.",
+    },
+  },
+  "peters-three-denials": {
+    en: {
+      title: "Peter Denies Jesus Three Times — The Story Explained - Bible Tea",
+      h1: "Peter Denies Jesus Three Times",
+      description:
+        "Peter swore he'd never deny Jesus. Then the rooster crowed. The story of Peter's three denials, why it happened, and how Jesus restored him.",
     },
   },
   "jonah-and-the-whale": {

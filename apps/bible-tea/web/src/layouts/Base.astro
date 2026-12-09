@@ -1,6 +1,7 @@
 ---
 import { appStoreUrl, playStoreUrl } from "../lib/stories";
 import { getLocale, localePath, alternateLocale, getAlternates, withTrailingSlash, t, type Locale } from "../lib/i18n";
+import { getGuides } from "../lib/guides";
 
 interface Props {
   title: string;
@@ -36,6 +37,7 @@ const switchUrl = localized && canonicalPath
   : (locale === "en" ? "/es/" : "/");
 const switchLabel = otherLocale === "es" ? "ES" : "EN";
 const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const guides = getGuides();
 
 const votdHref = locale === "es" ? "/es/versiculo-del-dia/" : "/verse-of-the-day/";
 const langCode = locale === "es" ? "es" : "en";
@@ -512,6 +514,11 @@ const jsonLdItems = [siteLd, orgLd, podcastLd, ...pageJsonLd];
       <a href="/terms/">{t(locale, "nav.terms")}</a>
       <a id="footer-contact">{t(locale, "nav.contact")}</a>
     </div>
+    {locale === "en" && guides.length > 0 && (
+      <div class="footer-links">
+        {guides.map((g) => <a href={`/${g.slug}/`}>{g.breadcrumb}</a>)}
+      </div>
+    )}
     <p>{t(locale, "footer.rights")}</p>
   </footer>
   <script is:inline>
