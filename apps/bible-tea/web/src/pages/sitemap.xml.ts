@@ -4,7 +4,13 @@ import { getVerseTopics } from "../lib/verse-topics";
 import { getGuides } from "../lib/guides";
 
 const SITE = "https://bibletea.app";
-const NO_LOCALE_PAGES = new Set(["/privacy", "/terms", "/feed.xml", ...getGuides().map((g) => `/${g.slug}`)]);
+const NO_LOCALE_PAGES = new Set([
+  "/privacy",
+  "/terms",
+  "/feed.xml",
+  ...getGuides("en").map((g) => `/${g.slug}`),
+  ...getGuides("es").map((g) => `/es/${g.slug}`),
+]);
 const NO_TRAILING_SLASH = new Set(["/feed.xml"]);
 
 /** Pages where the Spanish slug differs from the English one. */
@@ -74,8 +80,9 @@ export const GET: APIRoute = async () => {
     { path: "/terms", lastmod: "2026-04-13T00:00:00.000Z", changefreq: "yearly", priority: 0.3 },
   ];
 
-  for (const guide of getGuides()) {
-    entries.push({ path: `/${guide.slug}`, lastmod: new Date(guide.updated).toISOString(), changefreq: "weekly", priority: 0.9 });
+  for (const guide of [...getGuides("en"), ...getGuides("es")]) {
+    const path = guide.locale === "es" ? `/es/${guide.slug}` : `/${guide.slug}`;
+    entries.push({ path, lastmod: new Date(guide.updated).toISOString(), changefreq: "weekly", priority: 0.9 });
   }
   for (const story of catalog) {
     entries.push({ path: `/stories/${story.id}`, lastmod: today, changefreq: "monthly", priority: 0.7 });

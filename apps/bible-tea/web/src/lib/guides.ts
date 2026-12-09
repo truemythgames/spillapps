@@ -1,10 +1,15 @@
+import type { Locale } from "./i18n";
+
 /**
- * Long-form guide pages (src/content/guides/<slug>.md), served at /<slug>/.
+ * Long-form guide pages. English: src/content/guides/<slug>.md, served at
+ * /<slug>/. Spanish: src/content/guides/es/<slug>.md, served at /es/<slug>/,
+ * with `en: <english-slug>` in the frontmatter to pair it for hreflang.
+ * Not every English guide has a Spanish twin.
  *
  * Why this exists: the landing pages in landing-copy.ts are short app-intent
  * pages. Head queries like "bible in a year" (22k/mo) or "how to read the
  * bible" (12k/mo) want a full answer, so these pages are written guides that
- * link into the story catalog. English only.
+ * link into the story catalog.
  *
  * File format:
  *
@@ -42,6 +47,10 @@ export interface GuideSection {
 
 export interface Guide {
   slug: string;
+  locale: Locale;
+  /** Slug of the same guide in the other locale, if one exists. */
+  enSlug: string | null;
+  esSlug: string | null;
   title: string;
   description: string;
   h1: string;
@@ -55,7 +64,12 @@ export interface Guide {
   wordCount: number;
 }
 
-const files = import.meta.glob<string>("../content/guides/*.md", {
+const enFiles = import.meta.glob<string>("../content/guides/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const esFiles = import.meta.glob<string>("../content/guides/es/*.md", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -72,7 +86,7 @@ function stripMarkdown(md: string): string {
     .trim();
 }
 
-function parse(slug: string, raw: string): Guide {
+function parse(slug: string, raw: string, locale: Locale): Guide {
   let body = raw.replace(/\r\n/g, "\n");
   const meta: Record<string, string> = {};
   const fm = body.match(/^---\n([\s\S]*?)\n---\n/);
@@ -110,6 +124,9 @@ function parse(slug: string, raw: string): Guide {
 
   const guide: Guide = {
     slug,
+    locale,
+    enSlug: locale === "en" ? slug : meta.en || null,
+    esSlug: locale === "es" ? slug : null,
     title: meta.title ?? "",
     description: meta.description ?? "",
     h1: meta.h1 ?? meta.title ?? "",
@@ -128,12 +145,28 @@ function parse(slug: string, raw: string): Guide {
   return guide;
 }
 
-let cache: Guide[] | null = null;
+let cache: Record<Locale, Guide[]> | null = null;
 
-export function getGuides(): Guide[] {
-  if (cache) return cache;
-  cache = Object.entries(files)
-    .map(([path, raw]) => parse(path.split("/").pop()!.replace(/\.md$/, ""), raw))
+function load(files: Record<string, string>, locale: Locale): Guide[] {
+  return Object.entries(files)
+    .map(([path, raw]) => parse(path.split("/").pop()!.replace(/\.md$/, ""), raw, locale))
     .sort((a, b) => a.slug.localeCompare(b.slug));
-  return cache;
+}
+
+export function getGuides(locale: Locale = "en"): Guide[] {
+  if (!cache) {
+    const en = load(enFiles, "en");
+    const es = load(esFiles, "es");
+    for (const g of es) {
+      const twin = en.find((e) => e.slug === g.enSlug);
+      if (twin) twin.esSlug = g.slug;
+      else g.enSlug = null;
+    }
+    cache = { en, es };
+  }
+  return cache[locale];
+}
+
+export function guidePath(guide: Guide): string {
+  return guide.locale === "es" ? `/es/${guide.slug}/` : `/${guide.slug}/`;
 }

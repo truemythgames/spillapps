@@ -434,9 +434,10 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
         "\"Where you go, I will go.\" The story of Ruth and Naomi in the Bible: loss, loyalty, Boaz, and the ending that led to King David. Ruth 1-4, explained.",
     },
     es: {
-      title: "Rut y Noemí — Historia Completa (Rut 1-4) - Bible Tea",
+      title: "Historia de Rut y Noemí: “Tu Dios será mi Dios” - Bible Tea",
+      h1: "Rut y Noemí: “Tu pueblo será mi pueblo”",
       description:
-        "\"Donde tú vayas, yo iré.\" La historia de Rut y Noemí: lealtad, pérdida y un final que cambió la historia. Rut 1-4, narrado como audio inmersivo.",
+        "La historia de Rut y Noemí (Rut 1): una viuda moabita que dice “tu pueblo será mi pueblo, y tu Dios mi Dios”. Qué pasó, qué significa y por qué importa.",
     },
   },
   "the-good-samaritan": {
@@ -521,6 +522,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       description:
         "The story of Samson and Delilah in the Bible: his secret, her betrayal, the haircut, and the temple that came down. Judges 16 summary and meaning.",
     },
+    es: {
+      title: "Historia de Sansón y Dalila en la Biblia (Jueces 16) - Bible Tea",
+      h1: "La historia de Sansón y Dalila",
+      description:
+        "La historia de Sansón y Dalila en Jueces 16: la traición por plata, el cabello del nazareo y la gracia que vuelve a crecer. Lee el pasaje y escúchala en audio.",
+    },
   },
   "david-and-bathsheba": {
     en: {
@@ -529,12 +536,24 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       description:
         "The story of David and Bathsheba: a rooftop, a cover-up, Uriah's death, and Nathan's \"You are the man.\" 2 Samuel 11-12 explained, with what it means.",
     },
+    es: {
+      title: "David y Betsabé: historia en la Biblia (2 Samuel 11) - Bible Tea",
+      h1: "La historia de David y Betsabé",
+      description:
+        "La historia de David y Betsabé en 2 Samuel 11-12: el pecado del rey, la muerte de Urías, Natán y el Salmo 51. Lee el pasaje y escucha la historia en audio.",
+    },
   },
   "deborah-and-jael": {
     en: {
       title: "Deborah, Jael & Sisera — The Tent Peg (Judges 4-5) - Bible Tea",
       description:
         "The story of Deborah and Jael in the Bible: a judge, a general who won't go alone, and Jael's tent peg through Sisera. Judges 4-5 explained.",
+    },
+    es: {
+      title: "Historia de Débora y Jael en la Biblia (Jueces 4-5) - Bible Tea",
+      h1: "La historia de Débora y Jael",
+      description:
+        "La historia de Débora y Jael en Jueces 4-5: la profetisa que guió a Barac y la mujer que derrotó a Sísara en su tienda. Lee el pasaje y escúchala en audio.",
     },
   },
   "esther-saves-her-people": {
@@ -544,6 +563,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       description:
         "The story of Queen Esther in the Bible: Haman's plot, Mordecai's warning, and a queen who risked her life. \"For such a time as this\" explained.",
     },
+    es: {
+      title: "Historia de la reina Ester en la Biblia (Ester 4-7) - Bible Tea",
+      h1: "La historia de la reina Ester",
+      description:
+        "La historia de la reina Ester: cómo arriesgó la vida \"para esta hora\" y salvó a su pueblo del plan de Amán. Lee Ester 4 y 7 y escucha la historia en audio.",
+    },
   },
   "the-crucifixion": {
     en: {
@@ -551,6 +576,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       h1: "The Crucifixion of Jesus",
       description:
         "What happened at the crucifixion of Jesus: the trial, Golgotha, the seven last words, and why it matters. The Good Friday story from the Gospels.",
+    },
+    es: {
+      title: "La crucifixión de Jesús y las siete palabras - Bible Tea",
+      h1: "La crucifixión de Jesús",
+      description:
+        "La crucifixión de Jesús (Lucas 23): el Calvario, el buen ladrón, las siete palabras en la cruz y el velo rasgado. Qué pasó el Viernes Santo y qué significa.",
     },
   },
   "the-last-supper": {
@@ -560,6 +591,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       description:
         "The Last Supper in the Bible: bread, wine, foot washing, and Judas walking out into the night. What happened that Thursday and what it means today.",
     },
+    es: {
+      title: "La Última Cena: qué pasó y qué significa - Bible Tea",
+      h1: "La Última Cena",
+      description:
+        "La Última Cena (Lucas 22): la cena de Pascua, el pan y la copa, el lavatorio de pies y la traición de Judas. Qué pasó el Jueves Santo y qué significa hoy.",
+    },
   },
   "peters-three-denials": {
     en: {
@@ -567,6 +604,12 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
       h1: "Peter Denies Jesus Three Times",
       description:
         "Peter swore he'd never deny Jesus. Then the rooster crowed. The story of Peter's three denials, why it happened, and how Jesus restored him.",
+    },
+    es: {
+      title: "Las negaciones de Pedro: por qué negó a Jesús - Bible Tea",
+      h1: "Las tres negaciones de Pedro",
+      description:
+        "Las tres negaciones de Pedro (Lucas 22): el fuego, la criada, el canto del gallo y la mirada de Jesús. Por qué Pedro negó a Jesús y cómo fue restaurado.",
     },
   },
   "jonah-and-the-whale": {
