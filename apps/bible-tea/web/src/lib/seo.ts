@@ -515,6 +515,22 @@ export const STORY_SEO: Record<string, LocalizedSeo> = {
         "Un pastor, un gigante y una piedra. Cómo David venció a Goliat — la historia del menospreciado que todavía impacta. 1 Samuel 17, narrado como audio.",
     },
   },
+  "doubting-thomas": {
+    en: {
+      title: "Doubting Thomas in the Bible — John 20:24-29 Explained - Bible Tea",
+      h1: "Doubting Thomas",
+      description:
+        "Who was doubting Thomas? The Bible verse where Thomas says \"Unless I see\", what Jesus told him, and why his \"My Lord and my God\" matters. John 20.",
+    },
+  },
+  "david-and-jonathan": {
+    en: {
+      title: "David and Jonathan in the Bible — A Friendship Explained - Bible Tea",
+      h1: "David and Jonathan",
+      description:
+        "The friendship of David and Jonathan in the Bible: a covenant, a jealous king, three arrows and a goodbye. 1 Samuel 18-20 explained, with what it means.",
+    },
+  },
   "samson-and-delilah": {
     en: {
       title: "Samson and Delilah — Bible Story, Summary & Meaning - Bible Tea",
@@ -1202,9 +1218,9 @@ export const PRAYER_SEO: Record<string, LocalizedSeo> = {
   },
   "facing-giants": {
     en: {
-      title: "Prayer for Strength | Bible Tea",
+      title: "Prayer for Strength: Bible Prayers & Verses for Hard Times | Bible Tea",
       description:
-        "A guided prayer for strength when the problem is bigger than you. Read it here or listen on Bible Tea.",
+        "How to pray for strength, with short prayers for when you're tired, afraid, sick or grieving, and the Bible verses about strength to pray back to God.",
     },
     es: {
       title: "Oración para la fortaleza | Bible Tea",

@@ -86,7 +86,7 @@ function stripMarkdown(md: string): string {
     .trim();
 }
 
-function parse(slug: string, raw: string, locale: Locale): Guide {
+export function parseLongform(slug: string, raw: string, locale: Locale): Guide {
   let body = raw.replace(/\r\n/g, "\n");
   const meta: Record<string, string> = {};
   const fm = body.match(/^---\n([\s\S]*?)\n---\n/);
@@ -149,7 +149,7 @@ let cache: Record<Locale, Guide[]> | null = null;
 
 function load(files: Record<string, string>, locale: Locale): Guide[] {
   return Object.entries(files)
-    .map(([path, raw]) => parse(path.split("/").pop()!.replace(/\.md$/, ""), raw, locale))
+    .map(([path, raw]) => parseLongform(path.split("/").pop()!.replace(/\.md$/, ""), raw, locale))
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
