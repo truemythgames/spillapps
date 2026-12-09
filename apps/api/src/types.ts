@@ -21,6 +21,8 @@ export interface Env {
   OPENAI_API_KEY?: string;
   /** Comma-separated browser origins, or * (see apps/api/wrangler.toml). */
   CORS_ALLOWED_ORIGINS?: string;
+  /** Fine-grained GitHub token with Actions: write on truemythgames/spillapps; set with `wrangler secret put`. */
+  GITHUB_DISPATCH_TOKEN?: string;
 }
 
 export interface Story {

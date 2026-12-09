@@ -73,5 +73,26 @@ export default {
   // KV — including the new day's story-of-the-day. Public routes read only KV.
   async scheduled(_event: ScheduledEvent, env: Env) {
     await rebuildAllCatalogs(env);
+    await triggerDailyVerseRedeploy(env);
   },
 };
+
+// GitHub's own cron for this workflow routinely starts hours late, leaving
+// yesterday's verse live through the morning. Midnight UTC matches the date the
+// static build stamps on the page.
+async function triggerDailyVerseRedeploy(env: Env) {
+  if (!env.GITHUB_DISPATCH_TOKEN) return;
+  const res = await fetch(
+    "https://api.github.com/repos/truemythgames/spillapps/actions/workflows/daily-verse-redeploy.yml/dispatches",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "spill-api",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    },
+  );
+  if (!res.ok) console.error("daily verse redeploy dispatch failed", res.status, await res.text());
+}
