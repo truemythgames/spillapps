@@ -251,14 +251,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: fontSize.hero,
     color: colors.text,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
   },
 
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginTop: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.full,
@@ -275,14 +275,14 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
 
-  section: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+  section: { paddingHorizontal: spacing.md, paddingTop: spacing.xl },
   sectionRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
   },
   sectionTitle: { fontFamily: fonts.heading, fontSize: fontSize.xl, color: colors.text, marginBottom: spacing.sm },
-  seeAll: { fontFamily: fonts.bodySemiBold, fontSize: fontSize.sm, color: colors.primary, marginTop: 4 },
+  seeAll: { fontFamily: fonts.bodySemiBold, fontSize: fontSize.sm, color: colors.accent, marginTop: 4 },
   emptyText: { fontFamily: fonts.body, fontSize: fontSize.md, color: colors.textMuted, marginTop: spacing.md },
 
   charCard: { alignItems: "center", marginRight: spacing.lg, width: 80 },
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     justifyContent: "center",
   },
-  seasonOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.5)" },
+  seasonOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.5)" },
   seasonContent: {
     paddingHorizontal: spacing.lg,
   },

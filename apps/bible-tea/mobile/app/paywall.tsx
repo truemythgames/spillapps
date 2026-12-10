@@ -51,12 +51,10 @@ export default function PaywallScreen() {
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
   const returning = !!storage.getBoolean(StorageKeys.HAS_SEEN_INITIAL_OFFER);
 
-  const s1Y = useSharedValue(SCREEN_H);
   const s2Y = useSharedValue(SCREEN_H);
   const badgeSc = useSharedValue(0);
 
   useEffect(() => {
-    s1Y.value = withSpring(0, { damping: 22, stiffness: 90 });
     let cancelled = false;
     (async () => {
       for (let i = 0; i < 5; i++) {
@@ -211,7 +209,6 @@ export default function PaywallScreen() {
     }
   }
 
-  const s1Style = useAnimatedStyle(() => ({ transform: [{ translateY: s1Y.value }] }));
   const s2Style = useAnimatedStyle(() => ({ transform: [{ translateY: s2Y.value }] }));
   const badgeStyle = useAnimatedStyle(() => ({ transform: [{ scale: badgeSc.value }] }));
 
@@ -219,7 +216,7 @@ export default function PaywallScreen() {
     <View style={styles.root}>
 
       {/* STEP 1 */}
-      <Animated.View style={[styles.page, s1Style]}>
+      <View style={styles.page}>
         <Hero source={require("@/assets/onboarding/noahs-ark.webp")} />
         <XBtn onPress={dismiss} disabled={busy || purchasing} top={insets.top - 6} />
 
@@ -340,7 +337,7 @@ export default function PaywallScreen() {
             </>
           )}
         </View>
-      </Animated.View>
+      </View>
 
       {/* STEP 2 — bottom sheet overlay */}
       {step === 2 && (
@@ -472,7 +469,7 @@ function Legal({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  page: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.background },
+  page: { ...StyleSheet.absoluteFill, backgroundColor: colors.background },
 
   heroWrap: { width: "100%", height: 280 },
   heroImg: { width: "100%", height: "100%" },
@@ -594,7 +591,7 @@ const styles = StyleSheet.create({
   legalDot: { fontSize: 11, color: colors.textMuted },
 
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.5)",
     zIndex: 30,
   },
@@ -616,12 +613,12 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
   sheetBg: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
   },
   sheetHairline: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     borderWidth: 1,

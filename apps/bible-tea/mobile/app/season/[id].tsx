@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   backBtn: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
   backText: {
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   header: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingBottom: spacing.xl,
   },
   testament: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   storyRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     gap: spacing.md,
   },

@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   backBtn: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
   backText: {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingBottom: spacing.xl,
   },
   playlistCover: {
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   storyRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     gap: spacing.md,
   },

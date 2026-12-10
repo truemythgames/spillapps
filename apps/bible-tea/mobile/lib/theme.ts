@@ -45,10 +45,10 @@ export const spacing = {
 export const MINI_PLAYER_HEIGHT = 3 + 40 + spacing.sm * 2;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 12,
+  xl: 20,
   full: 9999,
 };
 

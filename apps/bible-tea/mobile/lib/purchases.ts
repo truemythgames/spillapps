@@ -80,8 +80,8 @@ export async function initPurchases(userId?: string): Promise<void> {
   // can attribute server-side events (renewals, cancellations, refunds) to
   // the correct GA4 user. Required for the dashboard integration to work.
   try {
-    const analytics = require("@react-native-firebase/analytics").default;
-    const instanceId = await analytics().getAppInstanceId();
+    const { getAnalytics, getAppInstanceId } = require("@react-native-firebase/analytics");
+    const instanceId = await getAppInstanceId(getAnalytics());
     if (instanceId) {
       Purchases.setFirebaseAppInstanceID(instanceId);
     }

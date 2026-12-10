@@ -1,28 +1,33 @@
 import { create } from "zustand";
+import {
+  createAudioPlayer,
+  setAudioModeAsync,
+  type AudioPlayer,
+  type AudioStatus,
+} from "expo-audio";
 import { storage, StorageKeys, findLocalProgress, setLocalProgress, recordStreakCheckIn, recordPrayerStreakCheckIn, isPrayerPlayerId, listHasId } from "@/lib/storage";
 import { api } from "@/lib/api";
 import { useAppStore } from "./app";
 
-let Audio: any = null;
-try { Audio = require("expo-av").Audio; } catch {}
+type StatusLike = Pick<AudioStatus, "isLoaded" | "currentTime" | "duration" | "isBuffering" | "playing" | "didJustFinish">;
 
-let NowPlaying: any = null;
-try {
-  NowPlaying = require("@/modules/now-playing");
-  const { NativeModules } = require("react-native");
-  console.log("[NP] Bridge:", NativeModules.NowPlayingBridge ? "OK" : "NULL");
-} catch (e: any) {
-  console.log("[NP] require failed:", e?.message);
-}
-
-let sound: any = null;
+let player: AudioPlayer | null = null;
+let statusSub: { remove: () => void } | null = null;
+let lastStatusPlaying: boolean | null = null;
 let lastSavedPosition = 0;
-let nowPlayingThrottle = 0;
 let completingStoryId: string | null = null;
 let seekTargetSec: number | null = null;
 let playGen = 0;
 const SAVE_INTERVAL_SEC = 5;
+const STATUS_INTERVAL_MS = 250;
+const LOAD_TIMEOUT_MS = 20000;
 export const SKIP_SECONDS = 10;
+
+const AUDIO_MODE = {
+  playsInSilentMode: true,
+  shouldPlayInBackground: true,
+  interruptionMode: "doNotMix",
+} as const;
 
 function beginSeek(next: number) {
   seekTargetSec = next;
@@ -37,26 +42,38 @@ function shouldDropStatusTick(position: number) {
 }
 
 async function applyNativeSeek(next: number) {
-  if (!sound) return;
-  const millis = Math.round(next * 1000);
+  if (!player) return;
   try {
-    await sound.setPositionAsync(millis);
-  } catch {
-    try {
-      await sound.setStatusAsync({
-        positionMillis: millis,
-        shouldPlay: usePlayerStore.getState().isPlaying,
-      });
-    } catch {}
-  }
+    await player.seekTo(next);
+  } catch {}
 }
 
-function durationFromAv(status: any): number {
-  // playableDurationMillis is only the buffered window. Using it made
-  // every story look a few seconds long and complete immediately.
-  const ms = Number(status?.durationMillis);
-  if (Number.isFinite(ms) && ms >= 500) return ms / 1000;
+function releasePlayer() {
+  statusSub?.remove();
+  statusSub = null;
+  lastStatusPlaying = null;
+  if (!player) return;
+  const p = player;
+  player = null;
+  try { p.pause(); } catch {}
+  try { p.remove(); } catch {}
+}
+
+function durationFromStatus(status: StatusLike): number {
+  const sec = Number(status?.duration);
+  if (Number.isFinite(sec) && sec >= 0.5) return sec;
   return 0;
+}
+
+function statusFromPlayer(p: AudioPlayer): StatusLike {
+  return {
+    isLoaded: p.isLoaded,
+    currentTime: p.currentTime,
+    duration: p.duration,
+    isBuffering: p.isBuffering,
+    playing: p.playing,
+    didJustFinish: false,
+  };
 }
 
 function adoptDuration(incoming: number, current: number) {
@@ -74,53 +91,67 @@ function knownDurationFrom(savedDur: number, catalogDur: number) {
   return savedDur >= 5 ? savedDur : 0;
 }
 
-function applyAvStatus(status: any, gen: number, source: "callback" | "poll") {
+function applyStatus(status: StatusLike, gen: number, source: "callback" | "poll") {
   if (gen !== playGen) return;
   if (!status?.isLoaded) return;
-  const pos = Number(status.positionMillis || 0) / 1000;
-  const dur = durationFromAv(status);
+  const pos = Number(status.currentTime || 0);
+  const dur = durationFromStatus(status);
   usePlayerStore.getState().updatePosition(pos, dur);
   if (status.isBuffering !== undefined) {
     usePlayerStore.getState().setBuffering(!!status.isBuffering);
   }
-  // getStatusAsync can report a sticky didJustFinish. Polls must ignore it
-  // or prayer controls die and duration never lands.
   if (status.didJustFinish && source === "callback") {
     if (dur <= 0 && pos < 1) return;
+    lastStatusPlaying = false;
     usePlayerStore.getState().setPlaying(false);
-    if (sound) {
-      try { sound.pauseAsync(); } catch {}
-    }
+    try { player?.pause(); } catch {}
     usePlayerStore.getState().completeCurrent();
+    return;
+  }
+  // Lock screen, headphone and interruption (calls, Siri) play/pause act on
+  // the native player directly; mirror those transitions into the store.
+  if (source === "callback" && typeof status.playing === "boolean") {
+    const prev = lastStatusPlaying;
+    lastStatusPlaying = status.playing;
+    if (prev === null || prev === status.playing) return;
+    const store = usePlayerStore.getState();
+    if (!status.playing && store.isPlaying && !status.isBuffering) {
+      store.setPlaying(false);
+      store.syncProgress();
+    } else if (status.playing && !store.isPlaying) {
+      store.setPlaying(true);
+    }
   }
 }
 
 async function pumpStatus(gen: number) {
-  while (gen === playGen && sound) {
+  while (gen === playGen && player) {
     try {
-      applyAvStatus(await sound.getStatusAsync(), gen, "poll");
+      applyStatus(statusFromPlayer(player), gen, "poll");
     } catch {}
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, STATUS_INTERVAL_MS));
   }
 }
+
+async function waitUntilLoaded(p: AudioPlayer, gen: number): Promise<boolean> {
+  const started = Date.now();
+  while (gen === playGen) {
+    if (p.isLoaded) return true;
+    if (Date.now() - started > LOAD_TIMEOUT_MS) return false;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+}
+
 /** A listen counts as completed once the playhead reaches this fraction. */
 export const COMPLETED_FRACTION = 0.95;
 
-function syncNowPlaying(state: { currentStory: any; currentSpeaker: any; position: number; duration: number; isPlaying: boolean; playbackSpeed: number }) {
-  if (!NowPlaying || !state.currentStory) return;
-  const now = Date.now();
-  if (now - nowPlayingThrottle < 1000) return;
-  nowPlayingThrottle = now;
-  const info = {
-    title: state.currentStory.title ?? "Bible Tea",
-    artist: state.currentSpeaker?.name ?? "Bible Tea",
-    duration: state.duration,
-    position: state.position,
-    rate: state.isPlaying ? state.playbackSpeed : 0,
-    artworkUrl: state.currentStory.cover_image_url ?? undefined,
+function lockScreenMetadata(story: any, speaker: any) {
+  return {
+    title: story?.title ?? "Bible Tea",
+    artist: speaker?.name ?? "Bible Tea",
+    artworkUrl: story?.cover_image_url ?? undefined,
   };
-  console.log("[NP] updateNowPlaying:", info.title, "rate:", info.rate);
-  NowPlaying.updateNowPlaying(info);
 }
 
 interface PlayerState {
@@ -161,8 +192,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   playbackSpeed: storage.getNumber(StorageKeys.PLAYBACK_SPEED) || 1.0,
 
   play: async (story, speaker, audioUrl) => {
-    console.log("[NP] play() called:", story?.title, "audio:", !!Audio);
-    if (!Audio) return;
     const gen = ++playGen;
     try {
       const prev = get();
@@ -174,21 +203,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
       const aliases = Array.isArray(story.progressAliases) ? story.progressAliases : [];
       const savedProgress = findLocalProgress(story.id, ...aliases);
-      const startPos = savedProgress && !savedProgress.completed && savedProgress.position > 0
-        ? savedProgress.position * 1000
+      const startSec = savedProgress && !savedProgress.completed && savedProgress.position > 0
+        ? savedProgress.position
         : 0;
       const catalogDur = Number(story.duration_seconds) || 0;
       const savedDur = Number(savedProgress?.duration) || 0;
       const knownDuration = knownDurationFrom(savedDur, catalogDur);
 
-      if (sound) {
-        try { await sound.stopAsync(); } catch {}
-        try { await sound.unloadAsync(); } catch {}
-        sound = null;
-      }
+      releasePlayer();
       if (gen !== playGen) return;
 
-      lastSavedPosition = startPos / 1000;
+      lastSavedPosition = startSec;
       completingStoryId = null;
       seekTargetSec = null;
 
@@ -198,7 +223,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         audioUrl,
         isPlaying: false,
         isBuffering: true,
-        position: startPos / 1000,
+        position: startSec,
         duration: knownDuration,
       });
 
@@ -207,49 +232,48 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         JSON.stringify({ storyId: story.id, speakerId: speaker.id })
       );
 
-      await Audio.setAudioModeAsync({
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: true,
-        interruptionModeIOS: 1,
-      });
+      await setAudioModeAsync(AUDIO_MODE);
 
-      const { sound: newSound } = await Audio.Sound.createAsync(
-        { uri: audioUrl },
-        { shouldPlay: true, rate: get().playbackSpeed, shouldCorrectPitch: true, pitchCorrectionQuality: Audio.PitchCorrectionQuality?.High, positionMillis: startPos },
-        (status: any) => applyAvStatus(status, gen, "callback")
-      );
-
+      const newPlayer = createAudioPlayer({ uri: audioUrl }, { updateInterval: STATUS_INTERVAL_MS });
       if (gen !== playGen) {
-        try { await newSound.unloadAsync(); } catch {}
+        try { newPlayer.remove(); } catch {}
         return;
       }
+      player = newPlayer;
+      statusSub = newPlayer.addListener("playbackStatusUpdate", (status) => applyStatus(status, gen, "callback"));
 
-      sound = newSound;
-      try {
-        await newSound.setProgressUpdateIntervalAsync(250);
-      } catch {}
-      let loadedDuration = knownDuration;
-      try {
-        const loaded = await newSound.getStatusAsync();
-        applyAvStatus(loaded, gen, "poll");
-        if (loaded.isLoaded) {
-          loadedDuration = adoptDuration(durationFromAv(loaded), knownDuration);
-        }
-      } catch {}
+      const loaded = await waitUntilLoaded(newPlayer, gen);
       if (gen !== playGen) return;
-      console.log("[NP] audio loaded, setting playing");
+      if (!loaded) throw new Error("Audio did not load");
+
+      if (startSec > 0) {
+        beginSeek(startSec);
+        try { await newPlayer.seekTo(startSec); } catch {}
+      }
+      if (gen !== playGen) return;
+      newPlayer.setPlaybackRate(get().playbackSpeed, "high");
+      newPlayer.play();
+      lastStatusPlaying = true;
+      try {
+        newPlayer.setActiveForLockScreen(true, lockScreenMetadata(story, speaker), {
+          showSeekForward: true,
+          showSeekBackward: true,
+          seekForwardIntervalSeconds: SKIP_SECONDS,
+          seekBackwardIntervalSeconds: SKIP_SECONDS,
+        });
+      } catch {}
+
+      const loadedDuration = adoptDuration(durationFromStatus(statusFromPlayer(newPlayer)), knownDuration);
       set({
         isPlaying: true,
         isBuffering: false,
         duration: adoptDuration(loadedDuration, get().duration),
       });
       void pumpStatus(gen);
-
-      nowPlayingThrottle = 0;
-      syncNowPlaying({ currentStory: story, currentSpeaker: speaker, position: startPos / 1000, duration: loadedDuration, isPlaying: true, playbackSpeed: get().playbackSpeed });
     } catch (err) {
-      console.warn("[NP] Audio playback error:", err);
-      if (gen === playGen && !sound) {
+      console.warn("[Player] Audio playback error:", err);
+      if (gen === playGen) {
+        releasePlayer();
         set({ isBuffering: false, isPlaying: false });
       }
     }
@@ -278,12 +302,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         api.updateProgress(s.id, { speaker_id: sp.id, position_seconds: pos, completed: done }).catch(() => {});
       }
     }
-    if (sound) {
-      try { await sound.stopAsync(); } catch {}
-      try { await sound.unloadAsync(); } catch {}
-      sound = null;
-    }
-    if (NowPlaying) NowPlaying.clearNowPlaying();
+    releasePlayer();
     set({
       currentStory: null,
       currentSpeaker: null,
@@ -295,12 +314,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   pause: async () => {
-    if (sound) {
-      try { await sound.pauseAsync(); } catch {}
-    }
+    lastStatusPlaying = false;
+    try { player?.pause(); } catch {}
     set({ isPlaying: false, isBuffering: false });
-    nowPlayingThrottle = 0;
-    syncNowPlaying({ ...get(), isPlaying: false });
     get().syncProgress();
   },
 
@@ -311,23 +327,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     if (nearEnd) completingStoryId = null;
     beginSeek(pos);
     set({ position: pos, isPlaying: true });
-    if (sound) {
-      try {
-        await sound.setStatusAsync({
-          positionMillis: Math.round(pos * 1000),
-          shouldPlay: true,
-        });
-      } catch {
-        try {
-          await sound.setPositionAsync(Math.round(pos * 1000));
-          await sound.playAsync();
-        } catch {
-          try { await sound.playAsync(); } catch {}
-        }
-      }
+    lastStatusPlaying = true;
+    if (player) {
+      try { await player.seekTo(pos); } catch {}
+      try { player.play(); } catch {}
     }
-    nowPlayingThrottle = 0;
-    syncNowPlaying({ ...get(), isPlaying: true });
   },
 
   seekTo: async (seconds) => {
@@ -351,9 +355,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   setSpeed: (speed) => {
-    if (sound) {
-      try { sound.setRateAsync(speed, true); } catch {}
-    }
+    try { player?.setPlaybackRate(speed, "high"); } catch {}
     storage.set(StorageKeys.PLAYBACK_SPEED, speed);
     set({ playbackSpeed: speed });
   },
@@ -387,7 +389,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       return;
     }
     if (state.isPlaying && clamped > 0) {
-      syncNowPlaying(state);
       if (Math.abs(clamped - lastSavedPosition) >= SAVE_INTERVAL_SEC) {
         lastSavedPosition = clamped;
         setLocalProgress(state.currentStory.id, clamped, false, Math.max(nextDuration, catalog));
@@ -491,30 +492,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 }));
 
 export async function setupPlayer() {
-  if (!Audio) return;
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: true,
-      interruptionModeIOS: 1,
-    });
+    await setAudioModeAsync(AUDIO_MODE);
   } catch {}
-
-  if (NowPlaying) {
-    console.log("[NP] setupPlayer: registering remote listeners");
-    try {
-      const pong = await NowPlaying.ping();
-      console.log("[NP] ping result:", pong);
-    } catch (e: any) {
-      console.log("[NP] ping FAILED:", e?.message);
-    }
-    NowPlaying.onRemotePlay(() => { console.log("[NP] remote: play"); usePlayerStore.getState().resume(); });
-    NowPlaying.onRemotePause(() => { console.log("[NP] remote: pause"); usePlayerStore.getState().pause(); });
-    NowPlaying.onRemoteSkipForward(() => { console.log("[NP] remote: fwd"); usePlayerStore.getState().skipForward(SKIP_SECONDS); });
-    NowPlaying.onRemoteSkipBackward(() => { console.log("[NP] remote: back"); usePlayerStore.getState().skipBackward(SKIP_SECONDS); });
-    NowPlaying.onRemoteSeek((e: { position: number }) => { console.log("[NP] remote: seek", e.position); usePlayerStore.getState().seekTo(e.position); });
-    console.log("[NP] setupPlayer: done");
-  } else {
-    console.log("[NP] setupPlayer: NowPlaying is NULL, skipping");
-  }
 }

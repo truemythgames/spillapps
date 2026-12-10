@@ -1,15 +1,7 @@
 import { Platform } from "react-native";
-import { withLayoutContext, useRouter, Tabs } from "expo-router";
+import { useRouter, Tabs } from "expo-router";
+import { NativeTabs } from "expo-router/native-tabs";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  createNavigatorFactory,
-  TabRouter,
-  useNavigationBuilder,
-  type ParamListBase,
-  type TabActionHelpers,
-  type TabNavigationState,
-} from "@react-navigation/native";
-import { BottomTabs, BottomTabsScreen } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/stores/app";
@@ -18,13 +10,13 @@ const GATED_TABS = new Set(["explore", "playlists", "prayers", "profile"]);
 const TAB_ORDER = ["index", "explore", "prayers", "playlists", "profile"] as const;
 const CREAM = "#E8D6B8";
 
-const IOS_ICONS: Record<string, { default: string; selected: string }> = {
+const IOS_ICONS = {
   index: { default: "house", selected: "house.fill" },
   explore: { default: "book", selected: "book.fill" },
   prayers: { default: "heart", selected: "heart.fill" },
   playlists: { default: "safari", selected: "safari.fill" },
   profile: { default: "sparkles", selected: "sparkles" },
-};
+} as const;
 
 const ANDROID_ICONS: Record<
   string,
@@ -36,84 +28,6 @@ const ANDROID_ICONS: Record<
   playlists: { default: "compass-outline", selected: "compass" },
   profile: { default: "chatbubble-ellipses-outline", selected: "chatbubble-ellipses" },
 };
-
-type TabOptions = {
-  title?: string;
-  tabBarLabel?: string;
-};
-
-function NativeBottomTabNavigator({
-  id,
-  initialRouteName,
-  children,
-  layout,
-  screenListeners,
-  screenOptions,
-  backBehavior,
-}: any) {
-  const router = useRouter();
-  const isSubscribed = useAppStore((s) => s.isSubscribed);
-
-  const { state, navigation, descriptors, NavigationContent } =
-    useNavigationBuilder<
-      TabNavigationState<ParamListBase>,
-      any,
-      TabActionHelpers<ParamListBase>,
-      TabOptions,
-      any
-    >(TabRouter, {
-      id,
-      initialRouteName,
-      children,
-      layout,
-      screenListeners,
-      screenOptions,
-      backBehavior,
-    });
-
-  return (
-    <NavigationContent>
-      <BottomTabs
-        tabBarMinimizeBehavior="never"
-        tabBarControllerMode="tabBar"
-        tabBarTintColor={CREAM}
-        onNativeFocusChange={(e) => {
-          const route = state.routes.find((r) => r.key === e.nativeEvent.tabKey);
-          if (!route) return;
-          if (GATED_TABS.has(route.name) && !isSubscribed) {
-            router.push("/paywall");
-            return;
-          }
-          navigation.emit({ type: "tabPress", target: route.key } as any);
-          if (state.routes[state.index]?.key !== route.key) {
-            navigation.navigate(route.name);
-          }
-        }}
-      >
-        {state.routes.map((route, index) => {
-          const { options, render } = descriptors[route.key];
-          const icons = IOS_ICONS[route.name] ?? IOS_ICONS.index;
-          return (
-            <BottomTabsScreen
-              key={route.key}
-              tabKey={route.key}
-              isFocused={state.index === index}
-              title={options.tabBarLabel ?? options.title ?? route.name}
-              icon={{ ios: { type: "sfSymbol", name: icons.default } }}
-              selectedIcon={{ type: "sfSymbol", name: icons.selected }}
-            >
-              {render()}
-            </BottomTabsScreen>
-          );
-        })}
-      </BottomTabs>
-    </NavigationContent>
-  );
-}
-
-const NativeTabs = withLayoutContext(
-  createNavigatorFactory(NativeBottomTabNavigator)().Navigator,
-);
 
 function useTabLabels() {
   const { t } = useTranslation();
@@ -128,15 +42,29 @@ function useTabLabels() {
 
 function IosTabLayout() {
   const labels = useTabLabels();
+  const router = useRouter();
+  const isSubscribed = useAppStore((s) => s.isSubscribed);
+
   return (
-    <NativeTabs>
-      {TAB_ORDER.map((name) => (
-        <NativeTabs.Screen
-          key={name}
-          name={name}
-          options={{ title: labels[name], tabBarLabel: labels[name] }}
-        />
-      ))}
+    <NativeTabs tintColor={CREAM} minimizeBehavior="never">
+      {TAB_ORDER.map((name) => {
+        const locked = GATED_TABS.has(name) && !isSubscribed;
+        return (
+          <NativeTabs.Trigger
+            key={name}
+            name={name}
+            disabled={locked}
+            listeners={{
+              tabPress: () => {
+                if (locked) router.push("/paywall");
+              },
+            }}
+          >
+            <NativeTabs.Trigger.Icon sf={IOS_ICONS[name]} />
+            <NativeTabs.Trigger.Label>{labels[name]}</NativeTabs.Trigger.Label>
+          </NativeTabs.Trigger>
+        );
+      })}
     </NativeTabs>
   );
 }
@@ -175,7 +103,7 @@ function AndroidTabLayout() {
                 <Ionicons
                   name={focused ? icons.selected : icons.default}
                   size={22}
-                  color={color}
+                  color={color as string}
                 />
               ),
             }}

@@ -188,13 +188,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: fontSize.hero,
     color: colors.text,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
     paddingBottom: spacing.sm,
   },
 
   progressCard: {
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     padding: spacing.lg,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
 
   statsRow: {
     flexDirection: "row",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     gap: spacing.sm,
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   statNum: { fontFamily: fonts.bodyBold, fontSize: fontSize.xl, color: colors.text, marginTop: 4 },
   statLabel: { fontFamily: fonts.body, fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 },
 
-  section: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl },
+  section: { paddingHorizontal: spacing.md, paddingTop: spacing.xl },
   sectionTitle: { fontFamily: fonts.heading, fontSize: fontSize.xl, color: colors.text, marginBottom: spacing.sm },
 
   nowPlaying: {
@@ -272,10 +272,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     overflow: "hidden",
   },
-  testamentImg: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
-  testamentOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.45)" },
+  testamentImg: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
+  testamentOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.45)" },
   testamentContent: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
   },

@@ -199,7 +199,6 @@ export default function RootLayout() {
 
   if (!hydrated) return null;
 
-  const hasOnboarded = storage.getBoolean(StorageKeys.HAS_ONBOARDED);
   const hideMini = pathname === "/player" || pathname === "/onboarding" || pathname === "/paywall" || pathname === "/post-purchase";
   const ready = fontsLoaded && appReady;
 
@@ -215,14 +214,12 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.background },
               animation: "none",
             }}
-            initialRouteName={hasOnboarded ? "(tabs)" : "onboarding"}
           >
             <Stack.Screen name="onboarding" />
             <Stack.Screen
               name="paywall"
               options={{
                 animation: "slide_from_bottom",
-                presentation: "fullScreenModal",
                 gestureEnabled: false,
               }}
             />
@@ -235,7 +232,6 @@ export default function RootLayout() {
               name="special-offer"
               options={{
                 animation: "slide_from_bottom",
-                presentation: "fullScreenModal",
                 gestureEnabled: false,
               }}
             />

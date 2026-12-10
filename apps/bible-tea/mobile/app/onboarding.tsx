@@ -6,7 +6,7 @@ import {
   Pressable,
   Dimensions,
   FlatList,
-  ViewToken,
+  type ListViewToken,
   Image as RNImage,
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -622,7 +622,7 @@ export default function OnboardingScreen() {
     return () => clearTimeout(id);
   }, [step]);
 
-  const onShowcaseViewChange = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const onShowcaseViewChange = useCallback(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     if (viewableItems.length > 0 && viewableItems[0].index != null) {
       setShowcaseIdx(viewableItems[0].index);
     }

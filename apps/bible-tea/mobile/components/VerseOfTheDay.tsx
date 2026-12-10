@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
-import { Text, StyleSheet, Pressable } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { getVerseOfTheDay } from "@/lib/daily-verses";
 import { colors, fonts, fontSize, spacing, radius } from "@/lib/theme";
@@ -13,49 +13,49 @@ export function VerseOfTheDay({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
+      style={styles.strip}
       accessibilityRole="button"
-      accessibilityLabel={t("share.verseOfTheDay")}
+      accessibilityLabel={`${t("share.verseOfTheDay")}: ${verse.text} ${verse.ref}`}
     >
-      <LinearGradient
-        colors={["#12110F", "#2A221C", "#5A4634"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.card}
-      >
-        <Text style={styles.label}>{t("share.verseOfTheDay")}</Text>
+      <Ionicons name="book-outline" size={16} color={colors.accent} style={styles.icon} />
+      <View style={styles.body}>
         <Text style={styles.verse}>“{verse.text}”</Text>
         <Text style={styles.ref}>{verse.ref}</Text>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-    marginHorizontal: spacing.xs,
+  strip: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
     marginBottom: spacing.xl,
-    borderRadius: radius.xl,
-    overflow: "hidden",
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
-  label: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: fontSize.xs,
-    color: "rgba(255,209,102,0.9)",
-    letterSpacing: 1.5,
-    marginBottom: spacing.md,
+  icon: {
+    marginTop: 2,
+  },
+  body: {
+    flex: 1,
   },
   verse: {
-    fontFamily: fonts.heading,
-    fontSize: fontSize.xl,
+    fontFamily: fonts.headingMedium,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
     color: colors.text,
-    lineHeight: 28,
   },
   ref: {
     fontFamily: fonts.bodySemiBold,
-    fontSize: fontSize.sm,
-    color: "rgba(232,214,184,0.9)",
-    marginTop: spacing.sm,
+    fontSize: fontSize.xs,
+    color: colors.textMuted,
+    marginTop: 4,
   },
 });

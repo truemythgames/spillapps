@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: fontSize.hero,
     color: colors.text,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
   },
 
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
 
   cards: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     gap: spacing.md,
     paddingTop: spacing.md,
   },
@@ -117,15 +117,15 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   cardImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
   cardGradient: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   cardContent: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
     padding: spacing.lg,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   },
 
   freeBtn: {
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginTop: spacing.xl,
     backgroundColor: colors.surface,
     borderRadius: radius.full,

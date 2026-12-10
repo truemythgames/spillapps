@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginBottom: spacing.xl,
     backgroundColor: colors.surface,
     borderRadius: radius.md,

@@ -23,7 +23,7 @@ export default function ProgramsScreen() {
         data={programs}
         keyExtractor={(p) => p.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: 120, gap: spacing.md }}
+        contentContainerStyle={{ paddingHorizontal: spacing.md, paddingBottom: 120, gap: spacing.md }}
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.title}>{t("programs.allTitle")}</Text>
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   backBtn: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
   backText: {

@@ -1,23 +1,20 @@
 import { AppState, Platform } from "react-native";
 import { requestTrackingPermissionsAsync, getTrackingPermissionsAsync } from "expo-tracking-transparency";
+import { getAnalytics, logEvent, logPurchase, logScreenView } from "@react-native-firebase/analytics";
+import {
+  getCrashlytics,
+  log as crashlyticsLog,
+  recordError,
+  setCrashlyticsCollectionEnabled,
+} from "@react-native-firebase/crashlytics";
 
 let Settings: any = null;
 let AppEventsLogger: any = null;
-let analyticsModule: any = null;
-let crashlyticsModule: any = null;
 
 try {
   const fbsdk = require("react-native-fbsdk-next");
   Settings = fbsdk.Settings;
   AppEventsLogger = fbsdk.AppEventsLogger;
-} catch {}
-
-try {
-  analyticsModule = require("@react-native-firebase/analytics").default;
-} catch {}
-
-try {
-  crashlyticsModule = require("@react-native-firebase/crashlytics").default;
 } catch {}
 
 let initialized = false;
@@ -44,7 +41,7 @@ export async function initAnalytics() {
   if (initialized) return;
 
   try {
-    await crashlyticsModule?.()?.setCrashlyticsCollectionEnabled(!__DEV__);
+    await setCrashlyticsCollectionEnabled(getCrashlytics(), !__DEV__);
   } catch (e) {
     console.warn("[Analytics] Crashlytics init failed:", e);
   }
@@ -126,7 +123,7 @@ export function trackEvent(name: string, params?: Record<string, any>) {
   } catch {}
 
   try {
-    analyticsModule?.()?.logEvent(name, params);
+    logEvent(getAnalytics(), name, params);
   } catch {}
 }
 
@@ -136,7 +133,7 @@ export function trackScreen(screenName: string) {
   } catch {}
 
   try {
-    analyticsModule?.()?.logScreenView({ screen_name: screenName, screen_class: screenName });
+    logScreenView(getAnalytics(), { screen_name: screenName, screen_class: screenName });
   } catch {}
 }
 
@@ -154,7 +151,7 @@ export function trackSubscription(plan: string, value: number) {
   } catch {}
 
   try {
-    analyticsModule?.()?.logPurchase({ value, currency: "USD", items: [{ item_id: plan, item_name: plan }] });
+    logPurchase(getAnalytics(), { value, currency: "USD", items: [{ item_id: plan, item_name: plan }] });
   } catch {}
 }
 
@@ -168,7 +165,8 @@ export function trackChatStarted(topic: string) {
 
 export function logError(error: Error, context?: string) {
   try {
-    if (context) crashlyticsModule?.()?.log(context);
-    crashlyticsModule?.()?.recordError(error);
+    const crashlytics = getCrashlytics();
+    if (context) crashlyticsLog(crashlytics, context);
+    recordError(crashlytics, error);
   } catch {}
 }

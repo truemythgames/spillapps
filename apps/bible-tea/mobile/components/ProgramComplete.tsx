@@ -21,7 +21,7 @@ export function ProgramComplete() {
   const router = useRouter();
   const celebrate = useProgramStore((s) => s.celebrate);
   const dismiss = useProgramStore((s) => s.dismissCelebration);
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<React.ComponentRef<typeof View>>(null);
   const [sharing, setSharing] = useState(false);
   const program = getProgram(celebrate);
 

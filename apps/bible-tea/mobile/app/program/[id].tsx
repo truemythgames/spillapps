@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView, Alert, Linking } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,11 +25,10 @@ import {
   type ReminderPrefs,
   type ReminderSlot,
 } from "@/lib/reminders";
-import { ProgressBar } from "@/components/ProgramCard";
+import { ProgramSurface, ProgramBadge, ProgramMeta, DayTrack } from "@/components/ProgramCard";
 import { trackScreen } from "@/lib/analytics";
 import { colors, fonts, fontSize, spacing, radius } from "@/lib/theme";
 
-const GOLD = "rgba(255,209,102,0.9)";
 const SLOTS: ReminderSlot[] = ["morning", "midday", "evening"];
 
 export default function ProgramScreen() {
@@ -172,20 +170,20 @@ export default function ProgramScreen() {
       </Pressable>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }}>
-        <LinearGradient colors={program.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-          <Ionicons name={program.icon} size={32} color={GOLD} />
-          <Text style={styles.heroTitle}>{program.title[lang]}</Text>
-          <Text style={styles.heroSubtitle}>{program.subtitle[lang]}</Text>
+        <ProgramSurface program={program} style={styles.hero}>
+          <View style={styles.heroHead}>
+            <ProgramBadge program={program} size={52} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroTitle}>{program.title[lang]}</Text>
+              <Text style={styles.heroSubtitle}>{program.subtitle[lang]}</Text>
+            </View>
+          </View>
           <Text style={styles.description}>{program.description[lang]}</Text>
           <View style={{ marginTop: spacing.md, gap: 6 }}>
-            <Text style={styles.meta}>
-              {p?.done.length
-                ? t("programs.dayOf", { day: Math.min(p.done.length, program.days.length), total: program.days.length })
-                : t("programs.days", { count: program.days.length })}
-            </Text>
-            {p?.done.length ? <ProgressBar done={p.done.length} total={program.days.length} /> : null}
+            <ProgramMeta program={program} progress={p} />
+            {p ? <DayTrack program={program} progress={p} /> : null}
           </View>
-        </LinearGradient>
+        </ProgramSurface>
 
         <Pressable
           style={[styles.cta, cta.muted && styles.ctaMuted]}
@@ -321,7 +319,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   backBtn: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
   backText: {
@@ -330,38 +328,36 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   hero: {
-    marginHorizontal: spacing.lg,
-    borderRadius: radius.xl,
+    marginHorizontal: spacing.md,
     padding: spacing.lg,
-    overflow: "hidden",
+    paddingLeft: spacing.lg + 4,
+  },
+  heroHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
   },
   heroTitle: {
-    fontFamily: fonts.heading,
-    fontSize: fontSize.xxl,
-    lineHeight: 34,
+    fontFamily: fonts.bodyBold,
+    fontSize: fontSize.xl,
+    lineHeight: 26,
     color: colors.text,
-    marginTop: spacing.md,
   },
   heroSubtitle: {
-    fontFamily: fonts.bodySemiBold,
+    fontFamily: fonts.bodyMedium,
     fontSize: fontSize.sm,
-    color: GOLD,
-    marginTop: 4,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
   description: {
     fontFamily: fonts.body,
     fontSize: fontSize.md,
     lineHeight: 22,
-    color: "rgba(232,214,184,0.9)",
-    marginTop: spacing.sm,
-  },
-  meta: {
-    fontFamily: fonts.bodySemiBold,
-    fontSize: fontSize.xs,
-    color: "rgba(255,255,255,0.75)",
+    color: colors.textSecondary,
+    marginTop: spacing.md,
   },
   cta: {
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginTop: spacing.lg,
     backgroundColor: colors.accent,
     borderRadius: radius.full,
@@ -384,7 +380,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   reminder: {
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginTop: spacing.lg,
     padding: spacing.md,
     borderRadius: radius.lg,
@@ -431,7 +427,7 @@ const styles = StyleSheet.create({
   },
   days: {
     marginTop: spacing.lg,
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     gap: spacing.sm,
   },
   day: {

@@ -22,7 +22,7 @@ import { Skeleton, SkeletonText } from "@/components/Skeleton";
 import { WidgetCard } from "@/components/WidgetPrompt";
 import { CoverImage } from "@/components/CoverImage";
 import { VerseOfTheDay } from "@/components/VerseOfTheDay";
-import { HomePrograms } from "@/components/HomePrograms";
+import { ActiveProgramCard, ProgramsRow } from "@/components/HomePrograms";
 import { everydayWordPlaylist, homePlaylistRows } from "@/lib/home-playlists";
 import { requestPendingOnboardingReview } from "@/lib/review";
 
@@ -77,10 +77,12 @@ const PlaylistRow = React.memo(function PlaylistRow({
   playlist,
   coverEpoch,
   onPressStory,
+  showStoriesLabel,
 }: {
   playlist: Playlist;
   coverEpoch: number;
   onPressStory: (id: string) => void;
+  showStoriesLabel?: boolean;
 }) {
   const { t } = useTranslation();
   const renderItem = useCallback(
@@ -98,7 +100,7 @@ const PlaylistRow = React.memo(function PlaylistRow({
     <View style={styles.section}>
       <SectionHeader
         title={playlist.name}
-        label={playlist.id.startsWith("everyday-word-") ? t("home.today") : undefined}
+        label={showStoriesLabel ? t("tabs.stories").toLocaleUpperCase() : undefined}
       />
       <FlatList
         horizontal
@@ -304,7 +306,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <VerseOfTheDay onPress={() => router.push("/verse")} />
+      <ActiveProgramCard />
 
       {storyOfTheDay && (
         <Pressable
@@ -329,9 +331,11 @@ export default function HomeScreen() {
         </Pressable>
       )}
 
-      <HomePrograms />
+      <VerseOfTheDay onPress={() => router.push("/verse")} />
     </>
   );
+
+  const firstStoriesRowId = sortedPlaylists.find((p) => !p.id.startsWith("everyday-word-"))?.id;
 
   return (
     <FlatList
@@ -339,13 +343,22 @@ export default function HomeScreen() {
       data={sortedPlaylists}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={listHeader}
-      ListFooterComponent={<WidgetCard />}
+      ListFooterComponent={
+        <>
+          {firstStoriesRowId ? null : <ProgramsRow />}
+          <WidgetCard />
+        </>
+      }
       renderItem={({ item }) => (
-        <PlaylistRow
-          playlist={item}
-          coverEpoch={coverEpoch}
-          onPressStory={openStory}
-        />
+        <>
+          {item.id === firstStoriesRowId ? <ProgramsRow /> : null}
+          <PlaylistRow
+            playlist={item}
+            coverEpoch={coverEpoch}
+            onPressStory={openStory}
+            showStoriesLabel={item.id === firstStoriesRowId}
+          />
+        </>
       )}
       initialNumToRender={3}
       maxToRenderPerBatch={2}
@@ -377,7 +390,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
     gap: 10,
@@ -391,7 +404,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
   },
   votdSkeleton: {
-    marginHorizontal: spacing.lg,
+    marginHorizontal: spacing.md,
     marginBottom: spacing.lg,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -408,18 +421,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceLight,
   },
   sotdImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
   sotdOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.45)",
   },
   sotdContent: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "flex-end",
-    padding: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
   },
   sotdLabel: {
     fontFamily: fonts.bodySemiBold,
@@ -445,7 +459,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   sectionHeader: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
   },
   sectionLabel: {
@@ -462,7 +476,7 @@ const styles = StyleSheet.create({
   },
 
   horizontalList: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
   },
 
   storyCard: {

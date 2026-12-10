@@ -100,7 +100,7 @@ export function VerseShareButton({
   coverImageUrl?: string | null;
 }) {
   const { t } = useTranslation();
-  const captureViewRef = useRef<View>(null);
+  const captureViewRef = useRef<React.ComponentRef<typeof View>>(null);
   const [sharing, setSharing] = useState(false);
   const [showCapture, setShowCapture] = useState(false);
 
@@ -247,12 +247,12 @@ const captureStyles = StyleSheet.create({
     overflow: "hidden",
   },
   cover: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: CARD_W,
     height: CARD_H,
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.55)",
   },
   content: {

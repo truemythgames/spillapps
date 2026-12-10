@@ -6,13 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
     "scheme": "bibletea",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0A0A0F"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -25,7 +19,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.bibletea",
-      "buildNumber": "88",
+      "buildNumber": "89",
       "appleTeamId": "T8QBXL5U75",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -36,18 +30,7 @@
           "en",
           "es"
         ],
-        "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you.",
-        "UIApplicationSceneManifest": {
-          "UIApplicationSupportsMultipleScenes": false,
-          "UISceneConfigurations": {
-            "UIWindowSceneSessionRoleApplication": [
-              {
-                "UISceneConfigurationName": "Default Configuration",
-                "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate"
-              }
-            ]
-          }
-        }
+        "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
       }
     },
     "android": {
@@ -56,23 +39,14 @@
         "backgroundColor": "#0A0A0F"
       },
       "package": "app.bibletea",
-      "versionCode": 88,
+      "versionCode": 89,
       "googleServicesFile": "./google-services.json",
-      "edgeToEdgeEnabled": true
+      "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "compileSdkVersion": 36,
-            "targetSdkVersion": 36,
-            "buildToolsVersion": "36.0.0"
-          }
-        }
-      ],
       "expo-dev-client",
       "expo-router",
+      "expo-audio",
       [
         "expo-font",
         {
@@ -110,14 +84,20 @@
       ],
       "@react-native-firebase/app",
       "@react-native-firebase/crashlytics",
-      "./plugins/firebase-modular-headers",
       "./plugins/hermes-dsym-plugin",
-      "./plugins/now-playing-plugin",
       "./plugins/verse-widget-plugin",
       "./plugins/android-verse-widget-plugin",
       "expo-tracking-transparency",
-      "./plugins/android-16-compat",
-      "./plugins/ios-scene-lifecycle"
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic",
+            "buildReactNativeFromSource": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
