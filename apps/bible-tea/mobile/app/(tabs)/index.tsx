@@ -22,6 +22,7 @@ import { Skeleton, SkeletonText } from "@/components/Skeleton";
 import { WidgetCard } from "@/components/WidgetPrompt";
 import { CoverImage } from "@/components/CoverImage";
 import { VerseOfTheDay } from "@/components/VerseOfTheDay";
+import { HomePrograms } from "@/components/HomePrograms";
 import { everydayWordPlaylist, homePlaylistRows } from "@/lib/home-playlists";
 import { requestPendingOnboardingReview } from "@/lib/review";
 
@@ -327,6 +328,8 @@ export default function HomeScreen() {
           </View>
         </Pressable>
       )}
+
+      <HomePrograms />
     </>
   );
 

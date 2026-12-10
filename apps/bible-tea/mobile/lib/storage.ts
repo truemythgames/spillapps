@@ -16,6 +16,9 @@ export const StorageKeys = {
   HAS_REQUESTED_REVIEW: "has_requested_review",
   PENDING_ONBOARDING_REVIEW: "pending_onboarding_review",
   LAUNCH_COUNT: "launch_count",
+  PROGRAMS: "programs_state",
+  REMINDERS: "reminder_prefs",
+  SUGGESTED_PROGRAM: "suggested_program",
 } as const;
 
 export function isPrayerPlayerId(id: string) {
@@ -212,7 +215,12 @@ export interface StreakData {
   currentStreak: number;
   longestStreak: number;
   lastCheckIn: string | null;
+  /** Day a missed day was forgiven. One grace day per 7 days. */
+  graceUsedOn?: string | null;
 }
+
+const DAY_MS = 86400000;
+const GRACE_EVERY_DAYS = 7;
 
 export function getStreakData(): StreakData {
   const raw = storage.getString(StorageKeys.STREAK_DATA);
@@ -233,13 +241,18 @@ function recordCheckIn(key: string): StreakData {
   const today = new Date().toISOString().slice(0, 10);
   if (data.lastCheckIn === today) return data;
 
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
+  const dayBefore = new Date(Date.now() - 2 * DAY_MS).toISOString().slice(0, 10);
   const isConsecutive = data.lastCheckIn === yesterday;
-  const newStreak = isConsecutive ? data.currentStreak + 1 : 1;
+  const graceAvailable =
+    !data.graceUsedOn || Date.parse(today) - Date.parse(data.graceUsedOn) >= GRACE_EVERY_DAYS * DAY_MS;
+  const useGrace = !isConsecutive && data.lastCheckIn === dayBefore && data.currentStreak > 0 && graceAvailable;
+  const newStreak = isConsecutive || useGrace ? data.currentStreak + 1 : 1;
   const updated: StreakData = {
     currentStreak: newStreak,
     longestStreak: Math.max(data.longestStreak, newStreak),
     lastCheckIn: today,
+    graceUsedOn: useGrace ? today : data.graceUsedOn ?? null,
   };
   storage.set(key, JSON.stringify(updated));
   return updated;

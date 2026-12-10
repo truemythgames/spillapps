@@ -1,8 +1,11 @@
 import { NativeModules, Platform } from "react-native";
 import { getVerseOfTheDay } from "./daily-verses";
 import { coverUrl } from "./content";
+import { activeProgramToday } from "./programs";
 
 const VerseWidgetBridge = NativeModules.VerseWidgetBridge;
+
+let lastStoryOfTheDay: { id: string; cover_image_url: string | null } | undefined;
 
 function getDeviceLanguage(): "en" | "es" {
   try {
@@ -55,11 +58,16 @@ export async function syncWidgetData(storyOfTheDay?: {
     return;
   }
 
+  if (storyOfTheDay) lastStoryOfTheDay = storyOfTheDay;
   const lang = getDeviceLanguage();
   const verse = getVerseOfTheDay(new Date(), lang);
-  const storyId = storyOfTheDay?.id ?? "";
+  const programDay = activeProgramToday();
+  const programStory =
+    programDay && programDay.state !== "locked" ? programDay.program.days[programDay.index].story : "";
+  const story = programStory ? { id: programStory, cover_image_url: null } : lastStoryOfTheDay;
+  const storyId = story?.id ?? "";
   const imageUrl =
-    (storyOfTheDay?.cover_image_url && storyOfTheDay.cover_image_url.trim()) ||
+    (story?.cover_image_url && story.cover_image_url.trim()) ||
     (storyId ? coverUrl(storyId) : "");
 
   const coverBase64 = await fetchCoverBase64(imageUrl);

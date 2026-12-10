@@ -8,12 +8,11 @@
 
 import type { Env } from "../types";
 import { mediaUrl } from "./media";
-import { overlayTranslations, overlaySeasonNames } from "./locale";
+import { overlayTranslations, overlaySeasonNames, SUPPORTED_LOCALES, type SupportedLocale } from "./locale";
 import { parseAllowedAppIds } from "../middleware/auth";
 import { catKey, writeCatalog } from "./catalog-store";
 
-const LOCALES = ["en", "es"] as const;
-export type CatalogLocale = (typeof LOCALES)[number];
+export type CatalogLocale = SupportedLocale;
 
 const STORY_FIELDS = `s.id, s.season_id, s.title, s.slug, s.description, s.cover_image_key,
   s.duration_seconds, s.sort_order, s.is_free, s.is_published, s.published_at, s.bible_ref`;
@@ -411,7 +410,7 @@ export async function rebuildCatalog(env: Env, appId: string): Promise<string[]>
     }
   };
 
-  for (const locale of LOCALES) {
+  for (const locale of SUPPORTED_LOCALES) {
     await put(catKey("stories", appId, locale), () => buildStories(env, appId, locale));
     await put(catKey("playlists", appId, locale), () => buildPlaylists(env, appId, locale));
     await put(catKey("characters", appId, locale), () => buildCharacters(env, appId, locale));

@@ -5,6 +5,7 @@ import { mediaUrl } from "../lib/media";
 import { normalizeKeyForDb, normalizeStorageKeyForApp } from "../lib/storage-keys";
 import { resolveAdminTargetAppId } from "../lib/request-app";
 import { rebuildCatalog } from "../lib/catalog-builder";
+import { SUPPORTED_LOCALES } from "../lib/locale";
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
 
@@ -111,10 +112,10 @@ adminRoutes.put("/stories/:id", async (c) => {
 
 adminRoutes.post("/upload", async (c) => {
   const formData = await c.req.formData();
-  const file = formData.get("file") as File;
-  const key = formData.get("key") as string;
+  const file: unknown = formData.get("file");
+  const key = formData.get("key");
 
-  if (!file || !key) {
+  if (!(file instanceof File) || typeof key !== "string" || !key) {
     return c.json({ error: "File and key are required" }, 400);
   }
 
@@ -450,7 +451,7 @@ adminRoutes.post("/cache/purge", async (c) => {
     `popular-stories:${appId}`,
   ];
 
-  for (const locale of ["en", "es"]) {
+  for (const locale of SUPPORTED_LOCALES) {
     keys.push(`popular-stories:${appId}:${locale}`);
     const today = new Date().toISOString().split("T")[0];
     keys.push(`sotd:${appId}:${locale}:${today}`);

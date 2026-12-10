@@ -37,6 +37,13 @@ import { fonts, fontSize, spacing } from "@/lib/theme";
 import { requestATT } from "@/lib/analytics";
 import { markReviewAfterOnboarding } from "@/lib/review";
 import { getVerseOfTheDay } from "@/lib/daily-verses";
+import { getProgram } from "@/lib/programs";
+import { getReminderPrefs, setReminderPrefs, type ReminderSlot } from "@/lib/reminders";
+
+/** Same order as the q3 options: morning, on the way, before sleep. */
+const Q3_SLOTS: ReminderSlot[] = ["morning", "morning", "evening"];
+/** Same order as the q4 options; "Surprise me" gets the whole story. */
+const Q4_PROGRAMS = ["courage", "meet-jesus", "kings-and-prophets", "women-of-faith", "whole-bible"];
 const { width: SCREEN_W } = Dimensions.get("window");
 
 const INK = "#0F0D0B";
@@ -420,12 +427,12 @@ function Plan({
   level,
   focus,
   time,
-  stories,
+  program,
 }: {
   level: string;
   focus: string;
   time: string;
-  stories: string;
+  program: string;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === "es" ? "es" : "en";
@@ -435,7 +442,7 @@ function Plan({
     { k: t("onboarding.planLevel"), v: level, icon: "book-outline" as const },
     { k: t("onboarding.planFocus"), v: focus, icon: "compass-outline" as const },
     { k: t("onboarding.planTime"), v: time, icon: "time-outline" as const },
-    { k: t("onboarding.planStories"), v: stories, icon: "library-outline" as const },
+    { k: t("onboarding.planProgram"), v: program, icon: "trail-sign-outline" as const },
   ];
 
   return (
@@ -529,6 +536,8 @@ export default function OnboardingScreen() {
   const [q2, setQ2] = useState<string | null>(null);
   const [q3, setQ3] = useState<string | null>(null);
   const [q4, setQ4] = useState<string | null>(null);
+  const suggestedProgram =
+    getProgram(Q4_PROGRAMS[Q4.findIndex((o) => o.label === q4)]) ?? getProgram(Q4_PROGRAMS[Q4_PROGRAMS.length - 1])!;
   const [showcaseIdx, setShowcaseIdx] = useState(0);
   const showcaseRef = useRef<FlatList>(null);
 
@@ -590,6 +599,9 @@ export default function OnboardingScreen() {
   }
 
   function completeOnboarding() {
+    storage.set(StorageKeys.SUGGESTED_PROGRAM, suggestedProgram.id);
+    const slot = Q3_SLOTS[Q3.findIndex((o) => o.label === q3)] ?? "morning";
+    setReminderPrefs({ ...getReminderPrefs(), slot });
     storage.set(StorageKeys.HAS_ONBOARDED, true);
     markReviewAfterOnboarding();
     router.replace("/paywall");
@@ -726,7 +738,7 @@ export default function OnboardingScreen() {
             level={q1 ?? Q1[0]}
             focus={q2 ?? Q2[0]}
             time={q3 ?? Q3[0].label}
-            stories={q4 ?? Q4[0].label}
+            program={suggestedProgram.title[i18n.language === "es" ? "es" : "en"]}
           />
         );
       default:

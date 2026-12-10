@@ -29,11 +29,13 @@ export default function ChatConversation() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { topic, storyId, storyTitle, storyRef } = useLocalSearchParams<{
+  const { topic, storyId, storyTitle, storyRef, question } = useLocalSearchParams<{
     topic: string;
     storyId?: string;
     storyTitle?: string;
     storyRef?: string;
+    /** Program reflection question; opens the chat and is sent as context. */
+    question?: string;
   }>();
 
   const TOPIC_CONFIG: Record<string, { title: string; placeholder: string; greeting: string }> = {
@@ -49,11 +51,16 @@ export default function ChatConversation() {
 
   const trimmedRef = storyRef?.trim();
 
+  const trimmedQuestion = question?.trim();
+
   const storyContext = topic === "story" && storyTitle
-    ? `I'm reading "${storyTitle}"${trimmedRef ? ` (${trimmedRef})` : ""}. `
+    ? `I'm reading "${storyTitle}"${trimmedRef ? ` (${trimmedRef})` : ""}. ` +
+      (trimmedQuestion ? `I'm reflecting on this question: "${trimmedQuestion}" ` : "")
     : "";
 
-  const greeting = topic === "story" && storyTitle
+  const greeting = topic === "story" && trimmedQuestion
+    ? trimmedQuestion
+    : topic === "story" && storyTitle
     ? trimmedRef
       ? t("chat.greetingStory", { title: storyTitle, ref: trimmedRef })
       : t("chat.greetingStoryNoRef", { title: storyTitle })

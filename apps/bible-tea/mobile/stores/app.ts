@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { bibleRefFromStory } from "@/lib/bible-ref";
 import { checkSubscription } from "@/lib/purchases";
 import { syncWidgetData } from "@/lib/widget";
+import { useProgramStore } from "@/lib/programs";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const CACHE_KEY = "app_data_cache";
@@ -406,6 +407,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const prev = get().completedStoryIds;
     const local = getLocalProgress()[storyId];
     setLocalProgress(storyId, local?.position ?? 0, true, local?.duration);
+    useProgramStore.getState().recordStoryCompleted([storyId]);
     if (!prev.includes(storyId)) {
       set({
         completedStoryIds: [...prev, storyId],
