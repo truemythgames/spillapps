@@ -12,6 +12,8 @@
  */
 
 const EDGE_TTL = 3600;
+/** Bump to drop every colo's edge copy at once (the Cache API has no global purge). */
+const EDGE_VERSION = "e2";
 
 /** Workers runtime cache; `default` is missing from lib.dom's CacheStorage type. */
 const noopCache: Cache = {
@@ -41,7 +43,7 @@ export function catKey(
 }
 
 function edgeRequest(key: string): Request {
-  return new Request(`https://catalog.cache/${encodeURIComponent(key)}`);
+  return new Request(`https://catalog.cache/${EDGE_VERSION}/${encodeURIComponent(key)}`);
 }
 
 function jsonResponse(data: unknown): Response {

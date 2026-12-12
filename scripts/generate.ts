@@ -579,6 +579,7 @@ async function processStory(
   step?: string,
   locale?: string,
   skipNarration = false,
+  voiceKeys: (keyof typeof SPEAKERS)[] = ["elijah"],
 ) {
   const storyDir = join(CONTENT_DIR, "stories", story.id);
   mkdirSync(storyDir, { recursive: true });
@@ -633,14 +634,13 @@ async function processStory(
     }
   }
 
-  // Step 3: Narration (grace + elijah by default)
+  // Step 3: Narration (elijah by default; --voices grace,elijah for more)
   if (shouldRun("narration")) {
     const transcriptPath = join(storyDir, "transcript.md");
     if (!existsSync(transcriptPath)) {
       console.log(`  [narration] No transcript found — generate transcript first`);
     } else {
       const rawTranscript = readFileSync(transcriptPath, "utf8");
-      const voiceKeys: (keyof typeof SPEAKERS)[] = ["elijah"];
       for (const key of voiceKeys) {
         const speaker = SPEAKERS[key];
         const narrationPath = join(storyDir, `narration-${key}.mp3`);
@@ -724,6 +724,14 @@ async function main() {
   const step = typeof flags.step === "string" ? flags.step : undefined;
   const locale = typeof flags.locale === "string" ? flags.locale : undefined;
   const skipNarration = !!flags["skip-narration"];
+  const voiceKeys = (typeof flags.voices === "string" ? flags.voices.split(",") : ["elijah"]).map(
+    (v) => v.trim(),
+  );
+  const unknownVoice = voiceKeys.find((v) => !(v in SPEAKERS));
+  if (unknownVoice) {
+    console.error(`Unknown voice "${unknownVoice}". Available: ${Object.keys(SPEAKERS).join(", ")}`);
+    process.exit(1);
+  }
 
   console.log(
     `\nGenerating content for ${stories.length} stor${stories.length === 1 ? "y" : "ies"}${step ? ` (step: ${step})` : ""}${skipNarration ? " (skip narration)" : ""}${locale ? ` (locale: ${locale})` : ""}...\n`
@@ -739,7 +747,13 @@ async function main() {
     let ok = false;
     for (let storyAttempt = 1; storyAttempt <= 3; storyAttempt++) {
       try {
-        await processStory(story, step, locale, skipNarration);
+        await processStory(
+          story,
+          step,
+          locale,
+          skipNarration,
+          voiceKeys as (keyof typeof SPEAKERS)[],
+        );
         ok = true;
         break;
       } catch (err: any) {

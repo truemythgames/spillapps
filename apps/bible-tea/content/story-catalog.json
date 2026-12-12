@@ -1152,6 +1152,51 @@
     "seedId": null
   },
   {
+    "id": "mary-visits-elizabeth",
+    "title": "Pregnant, Engaged & the Talk of Nazareth",
+    "description": "A teenage girl is pregnant before the wedding in a town where everyone can count to nine. She runs to the one woman who will believe her.",
+    "section": "Gospels",
+    "bibleRef": "Luke 1:39-56",
+    "inSeed": false,
+    "seedId": null
+  },
+  {
+    "id": "joseph-almost-walks-away",
+    "title": "Joseph Almost Walks Away",
+    "description": "His fiancée is pregnant and he knows it isn't his. He could shame her in public. He decides to end it quietly. Then God interrupts his sleep.",
+    "section": "Gospels",
+    "bibleRef": "Matthew 1:18-25",
+    "inSeed": false,
+    "seedId": null
+  },
+  {
+    "id": "no-room-at-the-inn",
+    "title": "No Room at the Inn",
+    "description": "An emperor signs a tax order. A pregnant girl walks ninety miles. The Son of God is born where the animals sleep.",
+    "section": "Gospels",
+    "bibleRef": "Luke 2:1-7",
+    "inSeed": false,
+    "seedId": null
+  },
+  {
+    "id": "shepherds-hear-it-first",
+    "title": "The Shepherds Hear It First",
+    "description": "The biggest news in history skips the palace and goes to the night shift: men whose word didn't even count in court.",
+    "section": "Gospels",
+    "bibleRef": "Luke 2:8-20",
+    "inSeed": false,
+    "seedId": null
+  },
+  {
+    "id": "herods-paranoia",
+    "title": "Herod's Paranoia",
+    "description": "He killed his wife and his own sons to keep his throne. Now strangers are asking where the newborn King is.",
+    "section": "Gospels",
+    "bibleRef": "Matthew 2:1-18",
+    "inSeed": false,
+    "seedId": null
+  },
+  {
     "id": "boy-jesus-at-the-temple",
     "title": "Boy Jesus at the Temple",
     "description": "Twelve-year-old Jesus stays behind in the temple, debating scholars. His parents panic. He says 'I'm in my Father's house.'",
