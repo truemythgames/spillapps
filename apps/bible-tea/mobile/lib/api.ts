@@ -132,7 +132,7 @@ export const api = {
     request<{ categories: any[] }>("/v1/prayers/categories"),
 
   getPrayers: (categoryId?: string) => {
-    const q = categoryId ? `?category_id=${categoryId}&limit=50` : "?limit=50";
+    const q = categoryId ? `?category_id=${categoryId}&limit=500` : "?limit=500";
     return request<{ prayers: any[] }>(`/v1/prayers${q}`);
   },
 

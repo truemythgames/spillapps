@@ -95,8 +95,35 @@ function storyTitle(slug: string): string {
   return story?.title ?? "";
 }
 
-/** Replaces every pending reminder with the next week's, based on current state. */
-export async function rescheduleReminders(): Promise<void> {
+let running: Promise<void> | null = null;
+let rerun = false;
+
+/**
+ * Replaces every pending reminder with the next week's, based on current state.
+ * Calls overlap at launch and on resume; they are serialized so two runs can't
+ * both cancel and then both schedule.
+ */
+export function rescheduleReminders(): Promise<void> {
+  if (running) {
+    rerun = true;
+    return running;
+  }
+  running = (async () => {
+    do {
+      rerun = false;
+      await scheduleWeek();
+    } while (rerun);
+  })().finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+async function scheduleWeek(): Promise<void> {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     const prefs = getReminderPrefs();
@@ -138,6 +165,7 @@ export async function rescheduleReminders(): Promise<void> {
       }
 
       await Notifications.scheduleNotificationAsync({
+        identifier: `reminder-${dayKey(at)}`,
         content,
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,

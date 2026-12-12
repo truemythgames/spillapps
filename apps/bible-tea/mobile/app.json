@@ -12,14 +12,16 @@
     ],
     "locales": {
       "es": {
-        "CFBundleDisplayName": "Bible Tea",
-        "NSUserTrackingUsageDescription": "Este identificador se usará para mostrarte anuncios personalizados."
+        "ios": {
+          "CFBundleDisplayName": "Bible Tea",
+          "NSUserTrackingUsageDescription": "Este identificador se usará para mostrarte anuncios personalizados."
+        }
       }
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.bibletea",
-      "buildNumber": "89",
+      "buildNumber": "90",
       "appleTeamId": "T8QBXL5U75",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -39,7 +41,7 @@
         "backgroundColor": "#0A0A0F"
       },
       "package": "app.bibletea",
-      "versionCode": 89,
+      "versionCode": 90,
       "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": false
     },
@@ -87,6 +89,7 @@
       "./plugins/hermes-dsym-plugin",
       "./plugins/verse-widget-plugin",
       "./plugins/android-verse-widget-plugin",
+      "./plugins/android-release-signing",
       "expo-tracking-transparency",
       "expo-asset",
       [
@@ -95,6 +98,10 @@
           "ios": {
             "useFrameworks": "dynamic",
             "buildReactNativeFromSource": true
+          },
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ]
